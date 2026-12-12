@@ -11,6 +11,7 @@ import PostEditor from "@/components/PostEditor";
 import PostReady from "@/components/PostReady";
 import ToPostTab from "@/components/ToPostTab";
 import { takeSharedFiles } from "@/lib/pwa";
+import InstallHint from "@/components/InstallHint";
 import { applyLook, isLook } from "@/lib/themes";
 
 export default function Home() {
@@ -68,6 +69,14 @@ function License({ onDone }: { onDone: () => void }) {
 }
 
 type Tab = "post" | "calendar" | "grid" | "dump" | "files";
+// Simple line icons for the bottom tab bar (shown on phones).
+const ICON: Record<Tab, React.ReactNode> = {
+  post: <path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z" />,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  grid: <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></>,
+  dump: <><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" /></>,
+  files: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />,
+};
 const TABS: { id: Tab; label: string; title: string }[] = [
   { id: "post", label: "To post", title: "To post" },
   { id: "calendar", label: "Calendar", title: "Calendar" },
@@ -154,6 +163,7 @@ function Studio() {
             </div>
           )}
         </div>
+        {tab === "post" && <InstallHint />}
         {err && <p className="err">{err}</p>}
         {tab !== "files" && tab !== "dump" && posts === null && !err && <p className="muted">Loading…</p>}
         {tab === "dump" && ideas === null && !err && <p className="muted">Loading…</p>}
@@ -168,7 +178,10 @@ function Studio() {
       </main>
       <nav className="tabs">
         {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>{t.label}</button>
+          <button key={t.id} className={tab === t.id ? "on" : ""} aria-current={tab === t.id ? "page" : undefined} onClick={() => setTab(t.id)}>
+            <svg className="ticon" viewBox="0 0 24 24" aria-hidden="true">{ICON[t.id]}</svg>
+            <span>{t.label}</span>
+          </button>
         ))}
       </nav>
       {editing && (

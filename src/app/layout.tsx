@@ -10,11 +10,16 @@ export const metadata: Metadata = {
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff", viewportFit: "cover" };
+export const viewport: Viewport = {
+  // App feel on phones: fill the screen edge to edge, with no pinch or double-tap zoom.
+  width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false,
+  viewportFit: "cover", themeColor: "#FBFAF7",
+};
 
 const FONTS = "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap";
 // Show the last-used look before the page paints, so it never flashes the wrong colors.
-const PICK_LOOK = `try{var l=localStorage.getItem("studio-look");if(l)document.documentElement.dataset.look=l}catch(e){}`;
+// It also keeps Android's "Install app" offer if it arrives before the page is ready.
+const PICK_LOOK = `try{var l=localStorage.getItem("studio-look");if(l)document.documentElement.dataset.look=l}catch(e){}addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__installPrompt=e;dispatchEvent(new Event("installready"))});`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -206,3 +206,72 @@ input, select, textarea { color: var(--ink); }
 .look small { display: block; color: var(--muted); font-size: 13px; }
 .look .check { margin-left: auto; white-space: nowrap; font-weight: 700; color: var(--accent); font-size: 13px; }
 .topbtns button { white-space: nowrap; }
+
+/* ---------- Phone app feel ----------
+   Computers keep the look above. On phones the studio fills the screen like an app:
+   a header that stays put, bigger text and tap targets, and a tab bar with icons. */
+.tabs .ticon { display: none; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, .btn, .tabs, .pill, .seg { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.install-title { display: block; font-size: 17px; }
+.install p { margin: 6px 0 0; }
+.install .row { margin-top: 12px; }
+
+@media (max-width: 760px) {
+  html, body { overscroll-behavior-y: none; }
+  body { font-size: 17px; -webkit-tap-highlight-color: transparent; }
+  main { padding: 0 16px calc(28px + env(safe-area-inset-bottom)); }
+  main.with-nav { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  main:not(.with-nav) { padding-top: calc(24px + env(safe-area-inset-top)); }
+  /* Header stays at the top while the page scrolls under it. */
+  .top { position: sticky; top: 0; z-index: 9; padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 12px; margin-bottom: 12px; }
+  .top h1 { font-size: calc(var(--h1-size) + 4px); }
+
+  /* Tap targets: at least 44-48px tall, the size phone makers recommend. */
+  button, .btn { min-height: 46px; padding: 12px 16px; }
+  button.small { min-height: 40px; padding: 8px 12px; font-size: 15px; }
+  .topbtns button { min-height: 44px; padding: 10px 14px; }
+  .calnav button { min-width: 46px; padding: 10px 14px; }
+  .seg button { min-height: 42px; padding: 9px 16px; }
+  .pill { min-height: 42px; padding: 9px 16px; }
+  .add { width: 44px; height: 44px; min-height: 44px; font-size: 22px; }
+  .mbtns button { min-height: 40px; }
+  button:active, .btn:active, .postcard:active, .ideacard:active, .pickrow:active { transform: scale(.98); }
+  button, .btn, .postcard, .ideacard { transition: transform .08s; user-select: none; -webkit-user-select: none; }
+
+  /* Easier-to-read text. Inputs stay at 16px+ so iPhone never zooms in on them. */
+  input[type=text], input:not([type]), input[type=date], input[type=time], input[type=password], select, .sheet textarea, textarea { font-size: 17px; min-height: 48px; }
+  .muted, .err, .ok { font-size: 15px; }
+  .lbl { font-size: 14px; }
+  .chip { font-size: 13px; padding: 3px 10px; }
+  .tag, .plats { font-size: 13px; }
+  .pc-title { font-size: 17px; }
+  .pc-meta { font-size: 14px; }
+  .postcard { padding: 10px; gap: 14px; }
+  .thumb { flex-basis: 64px; width: 64px; height: 84px; }
+  .tile { padding: 12px 12px 11px; }
+  .tile b { font-size: 32px; }
+  .tile span { font-size: 13px; }
+  .day { padding: 12px 14px 14px; }
+  .dayhead { font-size: 17px; min-height: 44px; }
+  .mday { min-height: 70px; }
+  .mday .num { font-size: 14px; width: 26px; height: 26px; line-height: 26px; }
+  .dow { font-size: 13px; }
+  .cdate { font-size: 12px; }
+  .rp-text, .ideaprev { font-size: 16px; }
+  .mname { font-size: 13px; }
+
+  /* Full-screen editors: clear the notch and the home bar. */
+  .sheetbar { padding: calc(10px + env(safe-area-inset-top)) 14px 10px; }
+  .sheetbar button { min-height: 44px; }
+  .sheetbody { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+
+  /* Bottom tab bar with icons, like a phone app. */
+  .tabs { padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 18px rgba(0,0,0,.05); user-select: none; -webkit-user-select: none; }
+  .tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; padding: 6px 2px; font-size: 12px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+  .tabs .ticon { display: block; width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+}
+@media (max-width: 360px) {
+  .tabs button { font-size: 11px; }
+  .topbtns button { padding: 10px 11px; font-size: 15px; }
+}
