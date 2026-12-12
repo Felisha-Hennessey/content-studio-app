@@ -54,6 +54,8 @@ out, you'll get instructions with it.
 
 ---
 
+**License:** one license code = one studio for you or your business. Not open source; no resale or sharing. See [LICENSE](LICENSE).
+
 <details><summary>Technical notes</summary>
 
 Next.js on Cloudflare Workers (OpenNext). Posts in D1 (binding `DB`), files in
