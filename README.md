@@ -4,6 +4,8 @@ A private social media planner for creators, coaches and small businesses, made 
 Plan posts on a calendar, preview your Instagram grid, keep every caption and
 video in one place, and post from your phone in a few taps. Claude chats can
 add posts, write captions and drop finished videos straight into it.
+A week after each post, add its numbers (or send Claude an Insights
+screenshot) and your best posts come back to repost about 3 months later.
 
 **It never signs in to or posts on your social accounts.** You post by hand.
 
