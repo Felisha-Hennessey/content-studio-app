@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { api, human, isVideo, MediaItem, PLATFORMS, post, PostItem, STATUSES, uploadThumb, uploadToStorage } from "@/lib/client";
 import type { FileRow } from "./FilesTab";
+import type { Info } from "@/lib/evergreen";
+import { ResultsBlock } from "./Results";
 
 type Form = {
   title: string; kind: string; status: string; series: string; platforms: string[];
@@ -32,8 +34,9 @@ function toBody(f: Form) {
   return { ...rest, scheduled_at: date ? (time ? `${date}T${time}` : date) : null };
 }
 
-export default function PostEditor({ initial, newOn, startFiles, seriesList, onCreated, onSaved, onDeleted, onClose, onReady }: {
-  initial?: PostItem; newOn: string | null; startFiles?: File[]; seriesList: string[]; onReady: (id: string) => void;
+export default function PostEditor({ initial, info, onRepost, newOn, startFiles, seriesList, onCreated, onSaved, onDeleted, onClose, onReady }: {
+  initial?: PostItem; info?: Info; onRepost: (orig: PostItem, copy: PostItem) => void;
+  newOn: string | null; startFiles?: File[]; seriesList: string[]; onReady: (id: string) => void;
   onCreated: (p: PostItem) => void; onSaved: (p: PostItem) => void; onDeleted: (id: string) => void; onClose: () => void;
 }) {
   const [form, setForm] = useState<Form>(() => toForm(initial, newOn));
@@ -220,6 +223,13 @@ export default function PostEditor({ initial, newOn, startFiles, seriesList, onC
             <button key={s.id} className={form.status === s.id ? `on s-${s.id}` : ""} onClick={() => change({ status: s.id })}>{s.label}</button>
           ))}
         </div>
+
+        {p && p.status === "posted" && form.status === "posted" && p.kind !== "story" && (
+          <>
+            <h3>Results</h3>
+            <ResultsBlock p={p} info={info} onSaved={(x) => { setP(x); onSaved(x); }} onRepost={onRepost} />
+          </>
+        )}
 
         <label className="lbl">Posting date</label>
         <div className="row tight">

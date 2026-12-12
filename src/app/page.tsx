@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { api, IdeaItem, post, PostItem } from "@/lib/client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api, IdeaItem, post, PostItem, ymd } from "@/lib/client";
+import { evergreenInfo } from "@/lib/evergreen";
 import BrainDumpTab from "@/components/BrainDumpTab";
 import IdeaEditor from "@/components/IdeaEditor";
 import FilesTab from "@/components/FilesTab";
@@ -148,6 +149,13 @@ function Studio() {
   const currentIdea = ideaId ? ideas?.find((i) => i.id === ideaId) : undefined;
   const savedIdea = (i: IdeaItem) => setIdeas((xs) => [i, ...(xs || []).filter((x) => x.id !== i.id)]);
   const saved = (p: PostItem) => setPosts((ps) => (ps || []).map((x) => (x.id === p.id ? p : x)));
+  // Evergreen recycle: best posts, repost dates, posts waiting for their numbers.
+  const info = useMemo(() => evergreenInfo(posts || [], ymd(new Date())), [posts]);
+  const reposted = (orig: PostItem, copy: PostItem) => {
+    setPosts((ps) => [...(ps || []).map((x) => (x.id === orig.id ? orig : x)), copy]);
+    setReadyId(null);
+    setEditing({ id: copy.id });
+  };
 
   return (
     <>
@@ -167,7 +175,7 @@ function Studio() {
         {err && <p className="err">{err}</p>}
         {tab !== "files" && tab !== "dump" && posts === null && !err && <p className="muted">Loading…</p>}
         {tab === "dump" && ideas === null && !err && <p className="muted">Loading…</p>}
-        {tab === "post" && posts && <ToPostTab posts={posts} ideas={ideas} onOpen={(p) => setReadyId(p.id)} />}
+        {tab === "post" && posts && <ToPostTab posts={posts} ideas={ideas} info={info} onOpen={(p) => setReadyId(p.id)} onSaved={saved} onRepost={reposted} />}
         {tab === "calendar" && posts && <CalendarTab posts={posts} onOpen={open} onNew={(day) => setEditing({ newOn: day })} />}
         {tab === "grid" && posts && <GridTab posts={posts} onOpen={open} onChanged={refresh} />}
         {tab === "dump" && ideas && (
@@ -188,6 +196,8 @@ function Studio() {
         <PostEditor
           key={editKey}
           initial={current}
+          info={current ? info.get(current.id) : undefined}
+          onRepost={reposted}
           newOn={"newOn" in editing ? editing.newOn : null}
           startFiles={"newOn" in editing ? editing.files : undefined}
           onReady={(id) => { setEditingRaw(null); setReadyId(id); }}
@@ -214,7 +224,9 @@ function Studio() {
         <PostReady
           key={readyPost.id}
           p={readyPost}
+          info={info.get(readyPost.id)}
           onSaved={saved}
+          onRepost={reposted}
           onEdit={() => { setReadyId(null); setEditing({ id: readyPost.id }); }}
           onClose={() => setReadyId(null)}
         />

@@ -1,5 +1,6 @@
 "use client";
 // Browser-side helpers shared by the dashboard screens.
+import type { Stats } from "./evergreen";
 
 export const MiB = 1024 * 1024;
 
@@ -14,6 +15,7 @@ export type PostItem = {
   cover_key: string | null; cover_thumb_key: string | null;
   cover_url: string | null; cover_thumb_url: string | null;
   created_at: string; updated_at: string; media: MediaItem[];
+  stats: Stats | null;
 };
 
 export const STATUSES: { id: string; label: string }[] = [

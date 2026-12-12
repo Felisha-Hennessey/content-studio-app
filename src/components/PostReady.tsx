@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { api, dateLabel, human, isVideo, MediaItem, PLATFORMS, PostItem, timeLabel, ymd } from "@/lib/client";
 import { canShareFiles, copyText, downloadDirect, downloadFiles, isAndroid, isIOS, loadFiles, shareFiles, SHARE_MAX } from "@/lib/save";
 import { StatusChip } from "./PostCard";
+import type { Info } from "@/lib/evergreen";
+import { ResultsBlock } from "./Results";
 
 const CAPTIONS: { id: string; label: string; platform: string; noTags?: boolean }[] = [
   { id: "instagram", label: "Instagram", platform: "instagram" },
@@ -27,8 +29,8 @@ function withTags(caption: string, tags: string, noTags?: boolean) {
  * Post-ready mode: everything needed to post by hand from the phone.
  * Save the media to the phone, copy each caption, then mark it posted.
  */
-export default function PostReady({ p, onSaved, onEdit, onClose }: {
-  p: PostItem; onSaved: (p: PostItem) => void; onEdit: () => void; onClose: () => void;
+export default function PostReady({ p, info, onSaved, onRepost, onEdit, onClose }: {
+  p: PostItem; info?: Info; onSaved: (p: PostItem) => void; onRepost: (orig: PostItem, copy: PostItem) => void; onEdit: () => void; onClose: () => void;
 }) {
   const ios = isIOS();
   const android = isAndroid();
@@ -236,6 +238,12 @@ export default function PostReady({ p, onSaved, onEdit, onClose }: {
           </div>
         ) : (
           <button className="big go" disabled={busy} onClick={() => setStatus("posted")}>Mark as posted</button>
+        )}
+        {posted && p.kind !== "story" && (
+          <>
+            <div className="rp-step"><b>4</b> A week later: how did it do?</div>
+            <ResultsBlock p={p} info={info} onSaved={onSaved} onRepost={onRepost} />
+          </>
         )}
       </div>
     </div>

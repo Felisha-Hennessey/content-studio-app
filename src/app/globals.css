@@ -275,3 +275,36 @@ button, .btn, .tabs, .pill, .seg { -webkit-tap-highlight-color: transparent; tou
   .tabs button { font-size: 11px; }
   .topbtns button { padding: 10px 11px; font-size: 15px; }
 }
+
+/* ---------- Evergreen recycle: quick stats and reposts ---------- */
+.statgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.statgrid label { display: block; min-width: 0; }
+.statgrid input { width: 100%; text-align: center; font-variant-numeric: tabular-nums; }
+.statline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 6px 0 8px; }
+.statline div { background: var(--soft); border-radius: var(--r-btn); padding: 8px 4px; text-align: center; min-width: 0; }
+.statline b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.statline span { display: block; font-size: 11px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-weight: 600; }
+.results { margin-bottom: 8px; }
+.results .seg { margin-bottom: 4px; }
+.small-note { font-size: 13px; margin: 8px 0 0; }
+.evrow { padding: 4px 0 10px; border-bottom: 1px solid var(--line); }
+.evrow:last-child { border-bottom: 0; padding-bottom: 0; }
+.evrow .row { margin-top: 6px; }
+.evrow .statsform { margin-top: 4px; }
+.evbtns { display: flex; gap: 8px; margin-top: 6px; }
+.evbtns button { flex: 1 1 0; min-width: 0; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.evbtns button:first-child { flex-grow: 1.4; }
+.evbank summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+.evbank summary::-webkit-details-marker { display: none; }
+.evbank summary h2 { margin: 0; flex: 1; }
+.evbank .chev { color: var(--muted); font-size: 24px; transition: transform .15s; }
+.evbank[open] .chev { transform: rotate(90deg); }
+.evbank[open] summary { margin-bottom: 6px; }
+button.linkish { background: none; border: 0; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; font: inherit; }
+@media (max-width: 760px) {
+  .statgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .statline b { font-size: 17px; }
+  .statline span { font-size: 11px; }
+  .small-note { font-size: 14px; }
+  button.linkish { min-height: 0; padding: 0; }
+}

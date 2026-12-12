@@ -2,7 +2,8 @@
 // Text and dates go through here; big files go straight to storage with
 // studio.py (the chat gets a ready-to-run command from get_upload_command).
 import { makeTicket } from "./auth";
-import { addMedia, CAPTION_KEYS, createPost, DATE_RE, getPost, KINDS, listPosts, orderMedia, PLATFORMS, Post, removeMedia, STATUSES, updatePost, validKey } from "./db";
+import { addMedia, CAPTION_KEYS, createPost, DATE_RE, getPost, KINDS, listPosts, makeRepost, orderMedia, PLATFORMS, Post, removeMedia, saveStats, STATUSES, updatePost, validKey } from "./db";
+import { evergreenInfo, Info, REPOST_DAYS, STAT_FIELDS, STATS_AFTER_DAYS } from "./evergreen";
 import { direct, fileSize, fileUrl, listFiles } from "./store";
 import { getSetting } from "./db";
 import { createIdea, getIdea, Idea, IDEA_KINDS, IDEA_STATUSES, linkPost, listIdeas, updateIdea } from "./ideas";
@@ -18,6 +19,10 @@ How to use it:
 - To work on raw footage the user uploaded, call get_media_links and download with the command it gives.
 - Mark a post "ready" when its media and captions are in. Only the user marks posts "posted", unless they tell you they posted it.
 - Don't change or move posts the user didn't ask about. Share the open_in_studio link when you create or finish a post.
+
+Results and evergreen reposts:
+- About a week after a post goes out, the studio asks for its numbers (views, likes, comments, saves, shares). When the user sends a screenshot of a post's Insights, read the numbers off it, call list_stats_to_add (or list_posts) to find which post it is (match the date, the cover or the caption), confirm with the user if it's unclear, then call add_post_stats. Only enter numbers you can actually read; leave the rest out.
+- The best posts (top quarter by score, once 3 or more have numbers; saves and shares count most) become "evergreen" and come back to repost about 3 months after they went out. list_evergreen shows them. repost_post makes a fresh card with the same files and captions; then help freshen the hook or first line with update_post.
 
 Brain dump (separate from the planner, no calendar slot):
 - A looser space for long-form YouTube videos (kind youtube), blog posts (blog), LinkedIn posts and articles (linkedin) and any loose idea (note). Each item has a title, status (new -> drafting -> done), a free-form body (outline, script, transcript, full draft), links, an optional target date, and files.
@@ -38,7 +43,7 @@ export async function studioZone(): Promise<string> {
 let zone = "America/Chicago";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(new Date());
 /** Call once per request before tools run. */
-export async function prepareTools() { zone = await studioZone(); }
+export async function prepareTools() { zone = await studioZone(); evergreen = new Map(); }
 const weekday = (d: string) => new Date(d.slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
 
 type Ctx = { origin: string };
@@ -80,11 +85,29 @@ function checkFields(a: any) {
 const human = (n: number) => (n < 1024 * 1024 ? `${Math.ceil(n / 1024)} KB` : n < 1024 ** 3 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${(n / 1024 ** 3).toFixed(2)} GB`);
 const link = (ctx: Ctx, id: string) => `${ctx.origin}/#post=${id}`;
 
+let evergreen = new Map<string, Info>();
+async function loadEvergreen(posts?: Post[]) { evergreen = evergreenInfo(posts || (await listPosts()), today()); return evergreen; }
+
+function results(p: Post) {
+  const i = evergreen.get(p.id);
+  if (!i) return undefined;
+  const s = p.stats;
+  return {
+    posted_on: i.posted_on,
+    numbers: s?.stats_at ? Object.fromEntries(STAT_FIELDS.map((f) => [f.id, s[f.id]])) : null,
+    needs_numbers: i.needs_stats || undefined,
+    score: i.score ?? undefined, rank: i.rank ?? undefined,
+    evergreen: i.top, repost_on: i.repost_on ?? undefined, repost_due: i.due || undefined,
+    repost_state: s?.repost_state || undefined,
+  };
+}
+
 function summary(p: Post, ctx: Ctx) {
   return {
     id: p.id, title: p.title, date: p.scheduled_at, day: p.scheduled_at ? weekday(p.scheduled_at) : null,
     kind: p.kind, status: p.status, platforms: p.platforms, series: p.series || undefined,
     files: p.media.length, captions_written: Object.keys(p.captions).filter((k) => p.captions[k]?.trim()),
+    results: results(p),
     open_in_studio: link(ctx, p.id),
   };
 }
@@ -252,6 +275,99 @@ const IDEA_TOOLS: Tool[] = [
   },
 ];
 
+
+const STATS_TOOLS: Tool[] = [
+  {
+    name: "list_stats_to_add",
+    title: "List posts waiting for their numbers",
+    description: `Posted posts that have been out ${STATS_AFTER_DAYS}+ days and have no numbers yet (newest first), with their caption start and cover so you can match an Insights screenshot to the right post. include_recent also lists posts from the last ${STATS_AFTER_DAYS} days.`,
+    annotations: { readOnlyHint: true },
+    inputSchema: { type: "object", properties: { include_recent: { type: "boolean" } }, additionalProperties: false },
+    async run(a, ctx) {
+      const posts = await listPosts();
+      const info = await loadEvergreen(posts);
+      const list = posts
+        .filter((p) => { const i = info.get(p.id); return i && !p.stats?.stats_at && !p.stats?.stats_skipped && (i.needs_stats || a.include_recent); })
+        .sort((x, y) => (info.get(y.id)!.posted_on < info.get(x.id)!.posted_on ? -1 : 1));
+      return {
+        today: today(),
+        how: "Read the numbers off the user's Insights screenshot, then call add_post_stats with the post id. Ask the user if you can't tell which post it is.",
+        count: list.length,
+        posts: list.slice(0, 50).map((p) => ({
+          ...summary(p, ctx),
+          caption_start: (p.captions.instagram || Object.values(p.captions).find((c) => c?.trim()) || "").replace(/\s+/g, " ").slice(0, 120),
+        })),
+      };
+    },
+  },
+  {
+    name: "add_post_stats",
+    title: "Add a post's numbers",
+    description: "Save how a posted post did: views, likes, comments, saves, shares (whole numbers, e.g. from an Instagram Insights screenshot). Only send numbers you can read; missing ones stay as they are. Also sets whether it's evergreen (auto = let the numbers decide, yes, no) and can fix posted_on (YYYY-MM-DD).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "Post id" },
+        ...Object.fromEntries(STAT_FIELDS.map((f) => [f.id, { type: "integer", minimum: 0 }])),
+        evergreen: { type: "string", enum: ["auto", "yes", "no"] },
+        posted_on: { type: "string", description: "The day it went out, YYYY-MM-DD (only if the studio has it wrong)" },
+      },
+      required: ["id"], additionalProperties: false,
+    },
+    async run(a, ctx) {
+      const p = await mustGet(a.id);
+      if (p.kind === "story") throw new UserError("Stories aren't tracked for reposts (they're gone after a day), so there's nothing to save.");
+      if (p.status !== "posted") throw new UserError("That post isn't marked posted yet. Ask the user whether it's been posted (then set status 'posted' with update_post).");
+      if (a.posted_on && !/^\d{4}-\d{2}-\d{2}$/.test(a.posted_on)) throw new UserError("posted_on must be YYYY-MM-DD");
+      const { id, ...rest } = a;
+      await saveStats(id, rest);
+      const posts = await listPosts();
+      await loadEvergreen(posts);
+      const saved = posts.find((x) => x.id === id)!;
+      return { saved: true, ...summary(saved, ctx) };
+    },
+  },
+  {
+    name: "list_evergreen",
+    title: "List evergreen (repost) posts",
+    description: `The best posts (top quarter by score once 3+ have numbers, or ones the user marked evergreen) and when each comes back to repost (about ${REPOST_DAYS} days after it went out). due = ready to repost now. Also shows the full ranking of posts with numbers.`,
+    annotations: { readOnlyHint: true },
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    async run(_a, ctx) {
+      const posts = await listPosts();
+      const info = await loadEvergreen(posts);
+      const top = posts.filter((p) => info.get(p.id)?.top).sort((x, y) => (info.get(x.id)!.repost_on! < info.get(y.id)!.repost_on! ? -1 : 1));
+      const ranked = posts.filter((p) => info.get(p.id)?.rank).sort((x, y) => info.get(x.id)!.rank! - info.get(y.id)!.rank!);
+      return {
+        today: today(),
+        scoring: "score = views/100 + likes + 2×comments + 4×saves + 4×shares",
+        due_now: top.filter((p) => info.get(p.id)!.due).map((p) => summary(p, ctx)),
+        coming_up: top.filter((p) => !info.get(p.id)!.due && !p.stats?.repost_state).map((p) => summary(p, ctx)),
+        done_or_skipped: top.filter((p) => p.stats?.repost_state).map((p) => ({ id: p.id, title: p.title, repost_state: p.stats!.repost_state })),
+        ranking: ranked.slice(0, 30).map((p) => ({ rank: info.get(p.id)!.rank, id: p.id, title: p.title, score: info.get(p.id)!.score, posted_on: info.get(p.id)!.posted_on })),
+      };
+    },
+  },
+  {
+    name: "repost_post",
+    title: "Repost an evergreen post",
+    description: "Make a fresh post card from a posted post (same files, captions, hashtags), status ready, with an optional new date, and mark the original as reposted. Afterwards, offer to freshen the hook or first line with update_post.",
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string", description: "The original post's id" }, scheduled_at: postFields.scheduled_at },
+      required: ["id"], additionalProperties: false,
+    },
+    async run(a, ctx) {
+      const p = await mustGet(a.id);
+      if (p.status !== "posted") throw new UserError("Only posted posts can be reposted.");
+      checkFields(a);
+      const r = (await makeRepost(p.id, a.scheduled_at))!;
+      await loadEvergreen();
+      return { created: true, repost: full(r.repost, ctx), original: summary(r.original, ctx) };
+    },
+  },
+];
+
 export const TOOLS: Tool[] = [
   {
     name: "list_posts",
@@ -274,7 +390,9 @@ export const TOOLS: Tool[] = [
       const ranged = !!(a.from || a.to);
       const undated = a.include_undated ?? !ranged;
       const q = typeof a.search === "string" ? a.search.toLowerCase().trim() : "";
-      const posts = (await listPosts()).filter((p) => {
+      const all = await listPosts();
+      await loadEvergreen(all);
+      const posts = all.filter((p) => {
         if (a.status && p.status !== a.status) return false;
         const d = p.scheduled_at?.slice(0, 10);
         if (!d) { if (!undated) return false; }
@@ -304,7 +422,7 @@ export const TOOLS: Tool[] = [
     description: "Everything on one post card: captions, hashtags, on-screen text, notes and its files in order.",
     annotations: { readOnlyHint: true },
     inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false },
-    async run(a, ctx) { return full(await mustGet(a.id), ctx); },
+    async run(a, ctx) { await loadEvergreen(); return full(await mustGet(a.id), ctx); },
   },
   {
     name: "create_post",
@@ -435,5 +553,6 @@ export const TOOLS: Tool[] = [
       return full((await getPost(p.id))!, ctx);
     },
   },
+  ...STATS_TOOLS,
   ...IDEA_TOOLS,
 ];
