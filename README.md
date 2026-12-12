@@ -1,6 +1,6 @@
 # Content Studio
 
-A private social media planner for real estate agents, made to work with Claude.
+A private social media planner for creators, coaches and small businesses, made to work with Claude.
 Plan posts on a calendar, preview your Instagram grid, keep every caption and
 video in one place, and post from your phone in a few taps. Claude chats can
 add posts, write captions and drop finished videos straight into it.
@@ -23,7 +23,7 @@ You need: your license code (from your purchase email), a free
    free allowance (10 GB) costs nothing.
 2. **Tap the button:**
 
-   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Felisha-Hennessey/realtor-content-studio)
+   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Felisha-Hennessey/content-studio-app)
 
 3. Sign in to Cloudflare and connect GitHub when asked.
 4. Under **APP_PASSWORD**, type the password you'll use to open your studio

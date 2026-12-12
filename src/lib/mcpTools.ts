@@ -8,7 +8,7 @@ import { getSetting } from "./db";
 import { createIdea, getIdea, Idea, IDEA_KINDS, IDEA_STATUSES, linkPost, listIdeas, updateIdea } from "./ideas";
 import { ideaToPost } from "./ideaPost";
 
-export const SERVER_INSTRUCTIONS = `Content Studio is the user's social media planner (a real estate agent's posts). It holds post cards on a calendar and an Instagram grid preview; the user posts by hand from their phone. Nothing here ever posts to social media.
+export const SERVER_INSTRUCTIONS = `Content Studio is the user's social media planner (posts for their business or personal brand). It holds post cards on a calendar and an Instagram grid preview; the user posts by hand from their phone. Nothing here ever posts to social media.
 
 How to use it:
 - Before scheduling, call list_posts for the date range to see what's already planned and which days are open. Use the studio's "today" (it's in list_posts) for relative dates like "next Tuesday".
@@ -52,7 +52,7 @@ class UserError extends Error {}
 export const isUserError = (e: unknown) => e instanceof UserError;
 
 const postFields = {
-  title: { type: "string", description: "Short working title, e.g. 'New build tour'" },
+  title: { type: "string", description: "Short working title, e.g. 'Behind the scenes tour'" },
   kind: { type: "string", enum: [...KINDS], description: "story = Instagram Stories storyboard (not shown on the feed grid)" },
   status: { type: "string", enum: [...STATUSES] },
   scheduled_at: { type: ["string", "null"], description: "Posting date YYYY-MM-DD, or YYYY-MM-DDTHH:MM with a time (studio's local time). null = no date yet" },
@@ -63,7 +63,7 @@ const postFields = {
     properties: Object.fromEntries(CAPTION_KEYS.map((k) => [k, { type: "string", description: k === "shorts" ? "YouTube Shorts title, under 100 characters" : `${k} caption` }])),
     additionalProperties: false,
   },
-  hashtags: { type: "string", description: "Space-separated hashtags, e.g. '#realestate #newlisting'" },
+  hashtags: { type: "string", description: "Space-separated hashtags, e.g. '#smallbusiness #behindthescenes'" },
   onscreen_text: { type: "string", description: "Text that appears on the video or slides" },
   notes: { type: "string", description: "Anything else: hook ideas, b-roll list, storyboard frames, posting tips" },
   series: { type: "string", description: "Content series or pillar, e.g. 'Market update'" },
@@ -148,11 +148,11 @@ async function ideaFull(i: Idea, ctx: Ctx) {
 }
 
 const ideaFields = {
-  title: { type: "string", description: "Short working title, e.g. 'Moving to our town: pros and cons'" },
-  kind: { type: "string", enum: [...IDEA_KINDS], description: "youtube = long-form YouTube video, blog = blog post (website, brokerage or MLS blog), linkedin = LinkedIn post or article, note = anything else" },
+  title: { type: "string", description: "Short working title, e.g. '5 mistakes beginners make'" },
+  kind: { type: "string", enum: [...IDEA_KINDS], description: "youtube = long-form YouTube video, blog = blog post (website or other blog), linkedin = LinkedIn post or article, note = anything else" },
   status: { type: "string", enum: [...IDEA_STATUSES] },
   body: { type: "string", description: "Free-form text: the idea, outline, script, transcript or full draft. Replaces the whole body." },
-  links: { type: "string", description: "Links, one per line (research, listings, references)" },
+  links: { type: "string", description: "Links, one per line (research, sources, references)" },
   target_date: { type: ["string", "null"], description: "Optional target date YYYY-MM-DD (e.g. the Saturday a YouTube video goes up). null = none" },
 };
 
