@@ -1,0 +1,41 @@
+{
+  "name": "content-studio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "opennextjs-cloudflare build",
+    "next:build": "next build",
+    "start": "next start",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
+    "@opennextjs/cloudflare": "^1.21.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5",
+    "wrangler": "^4.173.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "APP_PASSWORD": {
+        "description": "The password you'll type to open your studio. Make it **at least 12 characters** and don't reuse a password from another site. Write it down somewhere safe."
+      },
+      "DB": {
+        "description": "Where your posts are saved. Keep the suggested name."
+      },
+      "MEDIA": {
+        "description": "Where your videos and photos are kept. Keep the suggested name."
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+# Content Studio
+
+A private social media planner for real estate agents, made to work with Claude.
+Plan posts on a calendar, preview your Instagram grid, keep every caption and
+video in one place, and post from your phone in a few taps. Claude chats can
+add posts, write captions and drop finished videos straight into it.
+
+**It never signs in to or posts on your social accounts.** You post by hand.
+
+Your studio runs on **your own free Cloudflare account**. Nobody else, including
+the person who sold it to you, can see your posts, videos or password.
+
+## Set it up (about 15 minutes)
+
+You need: your license code (from your purchase email), a free
+[GitHub](https://github.com/signup) account and a free
+[Cloudflare](https://dash.cloudflare.com/sign-up) account.
+
+1. **Turn on Cloudflare storage (R2).** In Cloudflare, open **R2 Object Storage**
+   in the left menu and follow the steps. Cloudflare asks for a card, but the
+   free allowance (10 GB) costs nothing.
+2. **Tap the button:**
+
+   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Felisha-Hennessey/realtor-content-studio)
+
+3. Sign in to Cloudflare and connect GitHub when asked.
+4. Under **APP_PASSWORD**, type the password you'll use to open your studio
+   (at least 12 characters). Leave everything else as it is.
+5. Tap **Create and deploy** and wait for the green check (2 to 4 minutes).
+6. Open your studio's address (it ends in `.workers.dev`), sign in with your
+   password, and paste your license code.
+7. On your phone, open the same address and add it to your home screen
+   (iPhone: Share, then **Add to Home Screen**. Android: menu, then **Add to Home screen**).
+
+Then connect Claude: in your studio, open **Files**, then **Connect Claude**,
+and follow the steps there.
+
+## Keeping it safe
+
+- Use a long password you don't use anywhere else. After 10 wrong tries the
+  studio stops accepting passwords for 15 minutes.
+- To change your password: Cloudflare, **Workers & Pages**, `content-studio`,
+  **Settings**, **Variables and Secrets**, edit `APP_PASSWORD`.
+- To cut off every Claude chat at once: Files tab, **Disconnect all Claude chats**.
+
+## Updates
+
+Your copy of the code lives in your GitHub account. When a new version comes
+out, you'll get instructions with it.
+
+---
+
+<details><summary>Technical notes</summary>
+
+Next.js on Cloudflare Workers (OpenNext). Posts in D1 (binding `DB`), files in
+R2 (binding `MEDIA`), both created on first deploy. Big files stream through
+`worker.ts` in parts with signed, expiring links. Optional R2 API keys
+(`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`)
+switch to direct-to-R2 links. `SESSION_SECRET` is optional (made automatically
+and kept in D1). Claude connector: `<site>/mcp` (OAuth with the studio password).
+
+</details>

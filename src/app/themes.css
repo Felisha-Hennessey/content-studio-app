@@ -1,0 +1,84 @@
+/* The studio's looks. Every color, font and corner in globals.css comes from these settings.
+   To make a new look: copy one block, change its id and values, and list it in src/lib/themes.ts. */
+
+:root, [data-look="pop"] {
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "DM Sans", system-ui, -apple-system, sans-serif;
+  --head-weight: 800; --h1-size: 26px;
+  --bg: #FBFAF7; --bg-soft: #F6F3EE; --card: #FFFFFF; --soft: #F3EEE6;
+  --ink: #17110D; --muted: #5F574F; --faint: #9A9088;
+  --line: #ECE7DF; --line-strong: #DAD3C8;
+  --primary: #3B2418; --on-primary: #FFFFFF; --accent: #C49A5A;
+  --go: #0E7A6F; --on-go: #FFFFFF; --danger: #B3261E; --danger-line: #F0C7C2; --link: #0E6159;
+  --tag-bg: #F3EEE6; --tag-ink: #6B4E2E;
+  --st-idea-bg: #ECE8FC; --st-idea-ink: #4B3A9E; --st-idea-dot: #A393EB;
+  --st-production-bg: #FFF1C7; --st-production-ink: #7A5300; --st-production-dot: #F2B42C;
+  --st-ready-bg: #D3F2EE; --st-ready-ink: #0E6159; --st-ready-dot: #1FA59A;
+  --st-posted-bg: #FFE3DE; --st-posted-ink: #A0321F; --st-posted-dot: #FF7A66;
+  --k-youtube-bg: #FFE3DE; --k-youtube-ink: #A0321F;
+  --k-blog-bg: #D3F2EE; --k-blog-ink: #0E6159;
+  --k-linkedin-bg: #ECE8FC; --k-linkedin-ink: #4B3A9E;
+  --tile-1-bg: #FFE3DE; --tile-1-num: #A0321F;
+  --tile-2-bg: #D3F2EE; --tile-2-num: #0E6159;
+  --tile-3-bg: #FFF1C7; --tile-3-num: #7A5300;
+  --r-card: 16px; --r-btn: 12px; --r-chip: 999px;
+  --card-border: 1px solid #ECE7DF;
+  --shadow: 0 1px 2px rgba(23,17,13,.06), 0 4px 14px rgba(23,17,13,.05);
+  --top-bg: #FBFAF7; --top-ink: #17110D;
+  --tab-bg: #FFFFFF; --tab-ink: #5F574F; --tab-on-bg: #3B2418; --tab-on-ink: #FFFFFF; --tab-line: #ECE7DF;
+}
+
+[data-look="signature"] {
+  --font-body: "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-head: "Cormorant Garamond", Garamond, Georgia, serif;
+  --head-weight: 700; --h1-size: 32px;
+  --bg: #F3EADC; --bg-soft: #EFE4D3; --card: #FBF6EE; --soft: #EADFCD;
+  --ink: #2B1D16; --muted: #6E5A4C; --faint: #9C8877;
+  --line: #E2D6C3; --line-strong: #D8C9B4;
+  --primary: #17110D; --on-primary: #F3EADC; --accent: #8A6230;
+  --go: #2F5131; --on-go: #F3EADC; --danger: #9E2A1E; --danger-line: #E4C4BC; --link: #8A6230;
+  --tag-bg: #EADFCD; --tag-ink: #6B4E2E;
+  --st-idea-bg: #E6DCCB; --st-idea-ink: #5A4636; --st-idea-dot: #B9A58A;
+  --st-production-bg: #F1DDB8; --st-production-ink: #6B4510; --st-production-dot: #C49A5A;
+  --st-ready-bg: #D9E4D2; --st-ready-ink: #2F5131; --st-ready-dot: #6F8F6B;
+  --st-posted-bg: #E1DAEC; --st-posted-ink: #463A6B; --st-posted-dot: #8A7BB0;
+  --k-youtube-bg: #EBD3CC; --k-youtube-ink: #7A2E1F;
+  --k-blog-bg: #D9E4D2; --k-blog-ink: #2F5131;
+  --k-linkedin-bg: #E1DAEC; --k-linkedin-ink: #463A6B;
+  --tile-1-bg: #FBF6EE; --tile-1-num: #8A6230;
+  --tile-2-bg: #FBF6EE; --tile-2-num: #8A6230;
+  --tile-3-bg: #3B2418; --tile-3-num: #C49A5A;
+  --r-card: 4px; --r-btn: 4px; --r-chip: 3px;
+  --card-border: 1px solid #E2D6C3;
+  --shadow: none;
+  --top-bg: #F3EADC; --top-ink: #2B1D16;
+  --tab-bg: #17110D; --tab-ink: #C4AE97; --tab-on-bg: #2B1D16; --tab-on-ink: #C49A5A; --tab-line: #17110D;
+}
+[data-look="signature"] .tile:nth-child(3) { color: #F3EADC; }
+
+[data-look="cafe"] {
+  --font-body: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-head: "Fraunces", Georgia, serif;
+  --head-weight: 700; --h1-size: 27px;
+  --bg: #F6EFE4; --bg-soft: #F1E7D8; --card: #FFFFFF; --soft: #F1E7D8;
+  --ink: #2B1D16; --muted: #6E5A4C; --faint: #A08C7A;
+  --line: #EADFCF; --line-strong: #DCCDB8;
+  --primary: #C49A5A; --on-primary: #2B1D16; --accent: #8A6230;
+  --go: #2F5A3D; --on-go: #FFFFFF; --danger: #9E2A1E; --danger-line: #E4C4BC; --link: #2A4C6E;
+  --tag-bg: #F1E7D8; --tag-ink: #6B4E2E;
+  --st-idea-bg: #EFE6F6; --st-idea-ink: #5B3F7A; --st-idea-dot: #B89AD3;
+  --st-production-bg: #FBE7C2; --st-production-ink: #6B4510; --st-production-dot: #E0A53A;
+  --st-ready-bg: #D6EBDD; --st-ready-ink: #2F5A3D; --st-ready-dot: #5FA477;
+  --st-posted-bg: #D5E4F2; --st-posted-ink: #2A4C6E; --st-posted-dot: #5B8DC0;
+  --k-youtube-bg: #F4D6CF; --k-youtube-ink: #8A3A2A;
+  --k-blog-bg: #D6EBDD; --k-blog-ink: #2F5A3D;
+  --k-linkedin-bg: #D5E4F2; --k-linkedin-ink: #2A4C6E;
+  --tile-1-bg: #F4D6CF; --tile-1-num: #8A3A2A;
+  --tile-2-bg: #D6EBDD; --tile-2-num: #2F5A3D;
+  --tile-3-bg: #D5E4F2; --tile-3-num: #2A4C6E;
+  --r-card: 22px; --r-btn: 14px; --r-chip: 999px;
+  --card-border: 1px solid #EADFCF;
+  --shadow: 0 2px 10px rgba(59,36,24,.08);
+  --top-bg: #3B2418; --top-ink: #F6EFE4;
+  --tab-bg: #3B2418; --tab-ink: #D9C6B0; --tab-on-bg: #C49A5A; --tab-on-ink: #2B1D16; --tab-line: #3B2418;
+}
