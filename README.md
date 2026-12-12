@@ -12,6 +12,8 @@ the person who sold it to you, can see your posts, videos or password.
 
 ## Set it up (about 15 minutes)
 
+**Want Claude to walk you through it?** See [Set up with Claude's help](SETUP-WITH-CLAUDE.md): Claude coaches you one step at a time and reads your screenshots.
+
 You need: your license code (from your purchase email), a free
 [GitHub](https://github.com/signup) account and a free
 [Cloudflare](https://dash.cloudflare.com/sign-up) account.
