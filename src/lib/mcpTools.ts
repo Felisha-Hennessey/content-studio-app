@@ -8,6 +8,7 @@ import { direct, fileSize, fileUrl, listFiles } from "./store";
 import { getSetting } from "./db";
 import { createIdea, getIdea, Idea, IDEA_KINDS, IDEA_STATUSES, linkPost, listIdeas, updateIdea } from "./ideas";
 import { ideaToPost } from "./ideaPost";
+import { cleanBio, getBio, MAX_LINKS, saveBio, type Bio } from "./bio";
 
 export const SERVER_INSTRUCTIONS = `Content Studio is the user's social media planner (posts for their business or personal brand). It holds post cards on a calendar and an Instagram grid preview; the user posts by hand from their phone. Nothing here ever posts to social media.
 
@@ -29,7 +30,10 @@ Brain dump (separate from the planner, no calendar slot):
 - Long-form YouTube videos, blog posts and LinkedIn pieces belong here, not as post cards. Save outlines, scripts and drafts you write with add_to_brain_dump, or update_brain_dump_item on an existing one (use append_body to add to it without rewriting what's there). Use curly quotes and apostrophes.
 - Check list_brain_dump before adding, so you update an existing item instead of making a duplicate.
 - To turn an item into social posts (e.g. teaser Reels from a YouTube video), call make_post_from_brain_dump once per post, then fill in captions with update_post.
-- Files for an item (raw footage, screenshots) go up with get_upload_command and brain_dump_id; get_media_links with brain_dump_id gives download links.`;
+- Files for an item (raw footage, screenshots) go up with get_upload_command and brain_dump_id; get_media_links with brain_dump_id gives download links.
+
+Link in bio:
+- The studio has one public link-in-bio page (<site>/links) with the user's name, a short line and their links. get_link_page shows it; update_link_page changes it. Send the whole links list in the order it should show (the first link stands out). Keep each link's id when you keep a link. Only switch the page on or off when the user asks.`;
 
 /** The owner's time zone: saved from their browser at sign-in, else TIMEZONE, else US Central. */
 export async function studioZone(): Promise<string> {
@@ -185,6 +189,57 @@ function checkIdea(a: any) {
   if ("target_date" in a && a.target_date !== null && !(typeof a.target_date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(a.target_date)))
     throw new UserError("target_date must be YYYY-MM-DD (or null)");
 }
+
+const bioOut = (b: Bio, ctx: Ctx) => ({
+  page: `${ctx.origin}/links`, live: b.on, name: b.name, bio: b.bio, look: b.look, has_photo: !!b.photo,
+  links: b.links,
+});
+
+const BIO_TOOLS: Tool[] = [
+  {
+    name: "get_link_page",
+    title: "Get the link-in-bio page",
+    description: "The user's public link-in-bio page: its address, whether it's live, name, short bio line and links (in order).",
+    annotations: { readOnlyHint: true },
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    async run(_a, ctx) { return bioOut(await getBio(), ctx); },
+  },
+  {
+    name: "update_link_page",
+    title: "Update the link-in-bio page",
+    description: `Change the link-in-bio page. Only the fields you send change. links replaces the whole list (up to ${MAX_LINKS}), in display order; keep each existing link's id. url can be a web address, an email or a phone number. Photo changes happen in the studio.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "Name or business name at the top" },
+        bio: { type: "string", description: "One or two short lines under the name" },
+        links: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string", description: "Existing link id (leave out for a new link)" },
+              label: { type: "string", description: "Button text, e.g. 'Book a call'" },
+              url: { type: "string" },
+              on: { type: "boolean", description: "false hides it without deleting" },
+            },
+            required: ["label", "url"], additionalProperties: false,
+          },
+        },
+        live: { type: "boolean", description: "Switch the page on or off. Only when the user asks." },
+      },
+      additionalProperties: false,
+    },
+    async run(a, ctx) {
+      const { live, ...rest } = a || {};
+      let next: Bio;
+      try { next = cleanBio(live === undefined ? rest : { ...rest, on: live }, await getBio()); }
+      catch (e: any) { throw new UserError(e.message); }
+      await saveBio(next);
+      return { updated: true, ...bioOut(next, ctx) };
+    },
+  },
+];
 
 const IDEA_TOOLS: Tool[] = [
   {
@@ -555,4 +610,5 @@ export const TOOLS: Tool[] = [
   },
   ...STATS_TOOLS,
   ...IDEA_TOOLS,
+  ...BIO_TOOLS,
 ];

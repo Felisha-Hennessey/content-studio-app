@@ -6,6 +6,8 @@
   "build": { "command": "npx opennextjs-cloudflare build" },
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Post reminders: checks once a minute for posts that are due and sends phone notifications.
+  "triggers": { "crons": ["* * * * *"] },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   // Your posts (Cloudflare D1). Created for you on the first deploy; the app makes its tables.
   "d1_databases": [{ "binding": "DB", "database_name": "content-studio-db" }],

@@ -96,6 +96,7 @@ function Studio() {
   const [tab, setTab] = useState<Tab>(() => {
     if (typeof window === "undefined") return "calendar";
     const t = window.location.hash.slice(1);
+    if (t.startsWith("ready=")) return "post";
     return TABS.some((x) => x.id === t) ? (t as Tab) : "calendar";
   });
   const [posts, setPosts] = useState<PostItem[] | null>(null);
@@ -113,6 +114,8 @@ function Studio() {
   const linked = useRef(typeof window === "undefined" ? "" : (window.location.hash.match(/^#post=([\w-]+)/) || [])[1] || "");
   // ...and one brain dump item: <site>/#idea=<id>
   const linkedIdea = useRef(typeof window === "undefined" ? "" : (window.location.hash.match(/^#idea=([\w-]+)/) || [])[1] || "");
+  // ...and a post reminder opens the post ready to go: <site>/#ready=<id>
+  const linkedReady = useRef(typeof window === "undefined" ? "" : (window.location.hash.match(/^#ready=([\w-]+)/) || [])[1] || "");
 
   // Photos shared into the app from the phone's Gallery (Android home-screen app).
   useEffect(() => {
@@ -141,6 +144,24 @@ function Studio() {
     if (posts.some((p) => p.id === id)) setEditing({ id });
     else setErr("That post isn't in the studio any more.");
   }, [posts]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!posts || !linkedReady.current) return;
+    const id = linkedReady.current; linkedReady.current = "";
+    if (posts.some((p) => p.id === id)) { setTab("post"); setEditingRaw(null); setReadyId(id); }
+    else setErr("That post isn't in the studio any more.");
+  }, [posts]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A reminder tapped while the studio is already open: open that post.
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.serviceWorker) return;
+    const onMsg = (e: MessageEvent) => {
+      const m = typeof e.data?.url === "string" ? e.data.url.match(/#ready=([\w-]+)/) : null;
+      if (e.data?.type !== "open" || !m) return;
+      linkedReady.current = m[1];
+      refresh();
+    };
+    navigator.serviceWorker.addEventListener("message", onMsg);
+    return () => navigator.serviceWorker.removeEventListener("message", onMsg);
+  }, [refresh]);
   useEffect(() => { history.replaceState(null, "", `#${tab}`); window.scrollTo(0, 0); }, [tab]);
 
   const open = (p: PostItem) => setEditing({ id: p.id });

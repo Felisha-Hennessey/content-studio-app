@@ -2,6 +2,7 @@
 // Tables are created on first use, so there's no separate setup step.
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { addDays, SNOOZE_DAYS, type Stats } from "./evergreen";
+import { PUSH_SCHEMA } from "./pushCore";
 
 type Stmt = {
   bind(...v: unknown[]): Stmt;
@@ -109,6 +110,16 @@ const SCHEMA = [
     PRIMARY KEY (workspace_id, post_id)
   )`,
   `CREATE TABLE IF NOT EXISTS login_failures (k TEXT PRIMARY KEY, n INTEGER NOT NULL, at INTEGER NOT NULL)`,
+  // Phones that get post reminders, and reminders already sent.
+  ...PUSH_SCHEMA,
+  // Link-in-bio page: visits (link_id '_view') and taps per link per day.
+  `CREATE TABLE IF NOT EXISTS bio_clicks (
+    workspace_id TEXT NOT NULL,
+    link_id TEXT NOT NULL,
+    day TEXT NOT NULL,
+    n INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (workspace_id, link_id, day)
+  )`,
 ];
 
 let ready: Promise<void> | null = null;

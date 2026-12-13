@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { human, isIOS, MiB, post, uploadToStorage } from "@/lib/client";
 import { applyLook, LookId, LOOKS } from "@/lib/themes";
+import Reminders from "./Reminders";
+import LinkInBio from "./LinkInBio";
 
 export type FileRow = { key: string; name: string; size: number; modified: string };
 const PHOTOS_MAX = 1500 * MiB; // iPhone share sheet needs the whole video in memory
@@ -23,6 +25,8 @@ export default function FilesTab() {
   return (
     <>
       <SellerCodes />
+      <Reminders />
+      <LinkInBio />
       <LookPicker />
       <ConnectClaude />
       <Uploader onDone={refresh} />

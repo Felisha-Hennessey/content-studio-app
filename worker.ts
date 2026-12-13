@@ -7,8 +7,9 @@
 // @ts-ignore: built by `opennextjs-cloudflare build`
 import { default as handler } from "./.open-next/worker.js";
 import { loadSecret, unsealWith } from "./src/lib/sealCore";
+import { runReminders } from "./src/lib/pushCore";
 
-type Env = { MEDIA?: any; DB: any; SESSION_SECRET?: string; [k: string]: unknown };
+type Env = { MEDIA?: any; DB: any; SESSION_SECRET?: string; WORKSPACE_ID?: string; [k: string]: unknown };
 
 let secret: Promise<string> | null = null;
 function getSecret(env: Env) {
@@ -76,5 +77,14 @@ export default {
       }
     }
     return handler.fetch(req, env, ctx);
+  },
+  // Every minute (see "triggers" in wrangler.jsonc): send post reminders that are due.
+  async scheduled(_event: unknown, env: Env, ctx: any): Promise<void> {
+    ctx.waitUntil(
+      runReminders(env.DB, env.WORKSPACE_ID?.trim() || "main").catch((e) => {
+        // Before the studio is first opened the tables don't exist yet: nothing to do.
+        if (!/no such table/i.test(String(e?.message))) console.error("reminders failed", e?.message);
+      }),
+    );
   },
 };
