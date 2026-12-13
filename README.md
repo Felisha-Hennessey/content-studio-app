@@ -6,6 +6,8 @@ video in one place, and post from your phone in a few taps. Claude chats can
 add posts, write captions and drop finished videos straight into it.
 A week after each post, add its numbers (or send Claude an Insights
 screenshot) and your best posts come back to repost about 3 months later.
+Get a phone reminder when it's time to post, and share a simple
+link-in-bio page with all your links.
 
 **It never signs in to or posts on your social accounts.** You post by hand.
 
@@ -39,6 +41,14 @@ You need: your license code (from your purchase email), a free
 Then connect Claude: in your studio, open **Files**, then **Connect Claude**,
 and follow the steps there.
 
+**Post reminders:** on each phone, open the studio from your home screen, go to
+**Files**, tap **Turn on reminders on this device** and choose **Allow**.
+(iPhone needs iOS 16.4 or newer and the home screen app, not Safari.)
+
+**Link in bio:** in **Files**, tap **Make my page**, add your links, switch the
+page on and copy its address (it ends in `/links`) into your profiles. It's the
+only page of your studio anyone can see without your password.
+
 ## Keeping it safe
 
 - Use a long password you don't use anywhere else. After 10 wrong tries the
@@ -62,7 +72,9 @@ Next.js on Cloudflare Workers (OpenNext). Posts in D1 (binding `DB`), files in
 R2 (binding `MEDIA`), both created on first deploy. Big files stream through
 `worker.ts` in parts with signed, expiring links. Optional R2 API keys
 (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`)
-switch to direct-to-R2 links. `SESSION_SECRET` is optional (made automatically
+switch to direct-to-R2 links. Post reminders are Web Push (keys made
+automatically and kept in D1) sent by a once-a-minute Cron Trigger. The public
+link-in-bio page is `/links`. `SESSION_SECRET` is optional (made automatically
 and kept in D1). Claude connector: `<site>/mcp` (OAuth with the studio password).
 
 </details>

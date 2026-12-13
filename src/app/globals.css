@@ -308,3 +308,21 @@ button.linkish { background: none; border: 0; padding: 0; min-height: 0; color: 
   .small-note { font-size: 14px; }
   button.linkish { min-height: 0; padding: 0; }
 }
+
+/* ---------- Link-in-bio page (public) ---------- */
+.biopage { min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--ink); font-family: var(--font-body); padding: max(36px, env(safe-area-inset-top)) 18px 48px; }
+.biowrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.bioavatar { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; border: 3px solid var(--card); box-shadow: var(--shadow); margin-bottom: 14px; }
+.bioinitials { display: flex; align-items: center; justify-content: center; background: var(--primary); color: var(--on-primary); font: var(--head-weight) 36px var(--font-head); }
+.bioname { font-family: var(--font-head); font-weight: var(--head-weight); font-size: calc(var(--h1-size) + 2px); margin: 0 0 6px; }
+.biotext { color: var(--muted); margin: 0 0 22px; white-space: pre-line; line-height: 1.45; }
+.biolinks { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.biolink { display: block; padding: 16px 18px; background: var(--card); border: var(--card-border); border-radius: var(--r-btn); box-shadow: var(--shadow); color: var(--ink); font-weight: 600; text-decoration: none; font-size: 16px; transition: transform .1s; }
+.biolink:hover { transform: translateY(-1px); border-color: var(--primary); }
+.biolink:first-child { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+/* Link-in-bio editor (in the studio) */
+.biorow { border: 1px solid var(--line); border-radius: var(--r-card); padding: 10px; margin-top: 10px; background: var(--card); }
+.biorow.off { opacity: .6; }
+.biorow .row { margin-top: 6px; }
+.biorow input { margin-top: 4px; }
+.bioedphoto { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--soft); flex: 0 0 72px; }

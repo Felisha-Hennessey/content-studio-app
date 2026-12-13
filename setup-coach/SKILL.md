@@ -69,6 +69,13 @@ On their phone, open the same address, sign in once, then:
 - **Android (Chrome)**: three-dot menu, **Add to Home screen** or **Install app**.
 Quick test: in the **Files** tab, upload a short video from the phone. Then open a post's **Post it** view to save it back: on iPhone choose **Save Video** in the share sheet; on Android it goes to Downloads (shows in the Gallery).
 
+Post reminders (optional, recommended): open the studio **from the home screen icon**, go to **Files**, tap **Turn on reminders on this device**, then **Allow**. A test notification should arrive within seconds. Do this on every phone that should get reminders.
+
+Snags:
+- **iPhone says to add it to the Home Screen first**: reminders only work in the home screen app on iOS 16.4 or newer. Add it (above), open it from the icon, and try again. Check their iOS version in Settings, General, About if the button still doesn't show.
+- **"Notifications are blocked"**: iPhone: Settings, Notifications, Studio, turn on Allow Notifications. Android: long-press the Studio icon, App info, Notifications, turn on. Then tap the button again.
+- **Test arrives but no reminder later**: reminders go out only for posts with a date that aren't marked Posted. Posts with a day but no time are reminded at the time set in the card (9:00 AM unless changed).
+
 ### Stage 6: Connect Claude
 1. In the studio's **Files** tab, tap **Copy connector address** in the "Connect Claude" card.
 2. In Claude, open **Settings**, then **Connectors**. In the Claude desktop app this may be called **Plugins** or **Customize** instead. Tap **Add custom connector**.
@@ -85,4 +92,5 @@ Snags:
 When Stage 6 works, congratulate them and give three tips:
 - Bookmark the studio address and keep it private.
 - To change the look: Files tab, **Look**.
+- For a link-in-bio page: Files tab, **Make my page**, add links, switch it on, and copy the address into their Instagram or TikTok bio. It's the only page anyone can see without the password.
 - To cut off every Claude chat at once: Files tab, **Disconnect all Claude chats**.
