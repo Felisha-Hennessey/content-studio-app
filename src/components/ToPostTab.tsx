@@ -6,6 +6,11 @@ import type { Info } from "@/lib/evergreen";
 import PostCard from "./PostCard";
 import { CLAUDE_HINT, StatsForm } from "./Results";
 
+/** Posts out this many days or less, with numbers, show under "Still growing?". */
+const UPDATE_DAYS = 60;
+const compact = (n: number | null | undefined) =>
+  n === null || n === undefined ? "–" : new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(n);
+
 /**
  * What needs posting: late, today, the next 7 days, and ready posts with no date.
  * Plus evergreen recycle: top posts due to go out again, and posts waiting for their numbers.
@@ -32,6 +37,11 @@ export default function ToPostTab({ posts, ideas, info, onOpen, onSaved, onRepos
 
   const repostDue = posts.filter((p) => info.get(p.id)?.due).sort((a, b) => (info.get(b.id)!.score ?? 0) - (info.get(a.id)!.score ?? 0));
   const needStats = posts.filter((p) => info.get(p.id)?.needs_stats).sort((a, b) => (info.get(b.id)!.posted_on < info.get(a.id)!.posted_on ? -1 : 1));
+  // Recent posts that already have numbers: these often keep growing, so they're easy to update here.
+  const monthAgo = ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - UPDATE_DAYS));
+  const growing = posts
+    .filter((p) => { const i = info.get(p.id); return i && p.stats?.stats_at && i.posted_on >= monthAgo; })
+    .sort((a, b) => (info.get(b.id)!.posted_on < info.get(a.id)!.posted_on ? -1 : 1));
   // Evergreen repost cards already on the calendar, past the next 7 days (those show above).
   const byId = new Map(posts.map((p) => [p.id, p]));
   const comingBack = posts
@@ -108,6 +118,25 @@ export default function ToPostTab({ posts, ideas, info, onOpen, onSaved, onRepos
           ))}
           {needStats.length > 8 && <p className="muted" style={{ margin: 0 }}>+ {needStats.length - 8} more after these.</p>}
         </div>
+      )}
+      {growing.length > 0 && (
+        <details className="card evbank">
+          <summary><h2>Still growing? Update numbers</h2><span className="chev" aria-hidden="true">›</span></summary>
+          <p className="muted" style={{ margin: 0 }}>Posts from the last {UPDATE_DAYS} days that already have numbers. If one kept growing, put in the new numbers and your best posts re-rank.</p>
+          {growing.map((p) => (
+            <div key={p.id} className="evrow">
+              <PostCard p={p} onOpen={onOpen} showDate={`Posted ${dateLabel(info.get(p.id)!.posted_on, { month: "short", day: "numeric" })}`} />
+              {statsFor === p.id ? (
+                <StatsForm p={p} hint={false} onSaved={(x) => { setStatsFor(null); onSaved(x); }} onCancel={() => setStatsFor(null)} />
+              ) : (
+                <div className="evbtns">
+                  <span className="muted grownow">{compact(p.stats?.views)} views · {compact(p.stats?.saves)} saves · {compact(p.stats?.shares)} shares</span>
+                  <button className="light" onClick={() => setStatsFor(p.id)}>✎ Update numbers</button>
+                </div>
+              )}
+            </div>
+          ))}
+        </details>
       )}
       {comingBack.length > 0 && (
         <details className="card evbank">

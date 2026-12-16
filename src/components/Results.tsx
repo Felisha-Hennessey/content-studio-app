@@ -10,9 +10,9 @@ export const CLAUDE_HINT = "Or send Claude a screenshot of the post’s Insights
 const fmt = (n: number | null | undefined) =>
   n === null || n === undefined ? "–" : new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(n);
 
-/** Five number boxes: views, likes, comments, saves, shares. */
-export function StatsForm({ p, onSaved, onSkip, hint = true }: {
-  p: PostItem; onSaved: (p: PostItem) => void; onSkip?: () => void; hint?: boolean;
+/** Five number boxes: views, likes, comments, saves, shares. Filled in with the saved numbers, so they can be updated as a post keeps growing. */
+export function StatsForm({ p, onSaved, onSkip, onCancel, hint = true }: {
+  p: PostItem; onSaved: (p: PostItem) => void; onSkip?: () => void; onCancel?: () => void; hint?: boolean;
 }) {
   const s = p.stats;
   const [vals, setVals] = useState<Record<string, string>>(() =>
@@ -20,6 +20,7 @@ export function StatsForm({ p, onSaved, onSkip, hint = true }: {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const any = STAT_FIELDS.some((f) => vals[f.id].trim());
+  const updating = !!s?.stats_at;
 
   async function save() {
     setBusy(true); setErr("");
@@ -44,10 +45,11 @@ export function StatsForm({ p, onSaved, onSkip, hint = true }: {
       </div>
       {err && <p className="err">{err}</p>}
       <div className="row tight">
-        <button disabled={busy || !any} onClick={save}>{busy ? "Saving…" : "Save numbers"}</button>
+        <button disabled={busy || !any} onClick={save}>{busy ? "Saving…" : updating ? "Save new numbers" : "Save numbers"}</button>
         {onSkip && <button className="light" disabled={busy} onClick={onSkip}>Skip this one</button>}
+        {onCancel && <button className="light" disabled={busy} onClick={onCancel}>Cancel</button>}
       </div>
-      {hint && <p className="muted small-note">Leave a box empty if Instagram doesn’t show it. {CLAUDE_HINT}</p>}
+      {hint && <p className="muted small-note">{updating ? "Type over any number that’s grown. Your best posts re-rank when you save." : "Leave a box empty if Instagram doesn’t show it."} {CLAUDE_HINT}</p>}
     </div>
   );
 }
@@ -81,12 +83,15 @@ export function ResultsBlock({ p, info, onSaved, onRepost }: {
           <div className="statline">
             {STAT_FIELDS.map((f) => <div key={f.id}><b>{fmt(s?.[f.id])}</b><span>{f.label}</span></div>)}
           </div>
-          <button className="light small" onClick={() => setEditing(true)}>Change numbers</button>
+          <div className="row tight statupd">
+            <button className="light" onClick={() => setEditing(true)}>✎ Update numbers</button>
+            {s?.stats_at && <span className="muted">Last updated {new Date(s.stats_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>}
+          </div>
         </>
       ) : (
         <>
           {!has && info && !info.needs_stats && <p className="muted">Add its numbers about a week after posting, once they’ve settled.</p>}
-          <StatsForm p={p} onSaved={(x) => { setEditing(false); onSaved(x); }} />
+          <StatsForm p={p} onSaved={(x) => { setEditing(false); onSaved(x); }} onCancel={has ? () => setEditing(false) : undefined} />
         </>
       )}
 

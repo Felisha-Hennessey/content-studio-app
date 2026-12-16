@@ -23,6 +23,7 @@ How to use it:
 
 Results and evergreen reposts:
 - About a week after a post goes out, the studio asks for its numbers (views, likes, comments, saves, shares). When the user sends a screenshot of a post's Insights, read the numbers off it, call list_stats_to_add (or list_posts) to find which post it is (match the date, the cover or the caption), confirm with the user if it's unclear, then call add_post_stats. Only enter numbers you can actually read; leave the rest out.
+- Numbers keep growing after the first entry, so they can be updated any time: when the user sends newer numbers for a post that already has some, find it (list_stats_to_add with include_with_numbers, or list_posts) and call add_post_stats again. The new numbers replace the old ones and the evergreen ranking updates by itself; tell the user what changed (the result has previous_numbers).
 - The best posts (top quarter by score, once 3 or more have numbers; saves and shares count most) become "evergreen" and come back about 3 months after they went out. As soon as a post turns evergreen, the studio puts its repost card on the calendar by itself, on that comeback day (same files and captions, status ready). add_post_stats reports any cards it scheduled in repost_scheduled: tell the user the date, and offer to freshen the hook or first line with update_post. Don't call repost_post for those; to change the day, move the card with update_post. list_evergreen shows evergreen posts and their repost cards. repost_post is for reposting any other posted post now.
 
 Brain dump (separate from the planner, no calendar slot):
@@ -344,18 +345,20 @@ const STATS_TOOLS: Tool[] = [
   {
     name: "list_stats_to_add",
     title: "List posts waiting for their numbers",
-    description: `Posted posts that have been out ${STATS_AFTER_DAYS}+ days and have no numbers yet (newest first), with their caption start and cover so you can match an Insights screenshot to the right post. include_recent also lists posts from the last ${STATS_AFTER_DAYS} days.`,
+    description: `Posted posts that have been out ${STATS_AFTER_DAYS}+ days and have no numbers yet (newest first), with their caption start and cover so you can match an Insights screenshot to the right post. include_recent also lists posts from the last ${STATS_AFTER_DAYS} days. include_with_numbers also lists posted posts that already have numbers (to update ones that kept growing).`,
     annotations: { readOnlyHint: true },
-    inputSchema: { type: "object", properties: { include_recent: { type: "boolean" } }, additionalProperties: false },
+    inputSchema: { type: "object", properties: { include_recent: { type: "boolean" }, include_with_numbers: { type: "boolean" } }, additionalProperties: false },
     async run(a, ctx) {
       const { posts } = await postsScheduled();
       const info = evergreen;
       const list = posts
-        .filter((p) => { const i = info.get(p.id); return i && !p.stats?.stats_at && !p.stats?.stats_skipped && (i.needs_stats || a.include_recent); })
+        .filter((p) => { const i = info.get(p.id); if (!i) return false;
+          if (p.stats?.stats_at) return !!a.include_with_numbers;
+          return !p.stats?.stats_skipped && (i.needs_stats || a.include_recent || a.include_with_numbers); })
         .sort((x, y) => (info.get(y.id)!.posted_on < info.get(x.id)!.posted_on ? -1 : 1));
       return {
         today: today(),
-        how: "Read the numbers off the user's Insights screenshot, then call add_post_stats with the post id. Ask the user if you can't tell which post it is.",
+        how: "Read the numbers off the user's Insights screenshot, then call add_post_stats with the post id (also for posts that already have numbers: it updates them). Ask the user if you can't tell which post it is.",
         count: list.length,
         posts: list.slice(0, 50).map((p) => ({
           ...summary(p, ctx),
@@ -366,8 +369,8 @@ const STATS_TOOLS: Tool[] = [
   },
   {
     name: "add_post_stats",
-    title: "Add a post's numbers",
-    description: "Save how a posted post did: views, likes, comments, saves, shares (whole numbers, e.g. from an Instagram Insights screenshot). Only send numbers you can read; missing ones stay as they are. Also sets whether it's evergreen (auto = let the numbers decide, yes, no) and can fix posted_on (YYYY-MM-DD).",
+    title: "Add or update a post's numbers",
+    description: "Save how a posted post did: views, likes, comments, saves, shares (whole numbers, e.g. from an Instagram Insights screenshot). Works the first time and again later when the numbers have grown: the numbers you send replace the saved ones, missing ones stay as they are, and the evergreen ranking updates. previous_numbers in the result shows what was saved before. Also sets whether it's evergreen (auto = let the numbers decide, yes, no) and can fix posted_on (YYYY-MM-DD).",
     inputSchema: {
       type: "object",
       properties: {
@@ -384,11 +387,12 @@ const STATS_TOOLS: Tool[] = [
       if (p.status !== "posted") throw new UserError("That post isn't marked posted yet. Ask the user whether it's been posted (then set status 'posted' with update_post).");
       if (a.posted_on && !/^\d{4}-\d{2}-\d{2}$/.test(a.posted_on)) throw new UserError("posted_on must be YYYY-MM-DD");
       const { id, ...rest } = a;
+      const before = p.stats?.stats_at ? Object.fromEntries(STAT_FIELDS.map((f) => [f.id, p.stats![f.id]])) : undefined;
       await saveStats(id, rest);
       const { posts, made } = await postsScheduled();
       const saved = posts.find((x) => x.id === id)!;
       return {
-        saved: true, ...summary(saved, ctx),
+        saved: true, updated: !!before || undefined, previous_numbers: before, ...summary(saved, ctx),
         repost_scheduled: made.length ? made.map((m) => summary(m, ctx)) : undefined,
         tell_user: made.length ? "These evergreen posts now have a repost card on the calendar on the date shown. Tell the user, and offer to freshen each one's hook or first line." : undefined,
       };
