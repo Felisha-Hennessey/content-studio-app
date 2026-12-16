@@ -287,6 +287,8 @@ button, .btn, .tabs, .pill, .seg { -webkit-tap-highlight-color: transparent; tou
 .results { margin-bottom: 8px; }
 .results .seg { margin-bottom: 4px; }
 .small-note { font-size: 13px; margin: 8px 0 0; }
+.statupd > button { flex: 0 0 auto; }
+.statupd > span { flex: 1 1 auto; font-size: 13px; }
 .evrow { padding: 4px 0 10px; border-bottom: 1px solid var(--line); }
 .evrow:last-child { border-bottom: 0; padding-bottom: 0; }
 .evrow .row { margin-top: 6px; }
@@ -294,6 +296,8 @@ button, .btn, .tabs, .pill, .seg { -webkit-tap-highlight-color: transparent; tou
 .evbtns { display: flex; gap: 8px; margin-top: 6px; }
 .evbtns button { flex: 1 1 0; min-width: 0; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
 .evbtns button:first-child { flex-grow: 1.4; }
+.evbtns .grownow { flex: 1 1 auto; align-self: center; font-size: 13px; min-width: 0; }
+.evbtns .grownow + button { flex: 0 0 auto; }
 .evbank summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
 .evbank summary::-webkit-details-marker { display: none; }
 .evbank summary h2 { margin: 0; flex: 1; }
