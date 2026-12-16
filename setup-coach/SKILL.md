@@ -88,9 +88,24 @@ Snags:
 - **No "Add custom connector"**: they may be on a plan or app version that puts it elsewhere; ask for a screenshot of their Settings. Claude's free plan allows one custom connector.
 - **"Only Claude can connect to this studio"**: they opened the connect page outside Claude. Start again from step 2 inside Claude.
 
+### Stage 7: Check automatic updates
+Their studio updates itself once a day from the seller's latest version (a small "Get Content Studio updates" job in their GitHub copy).
+1. On GitHub, open their copy of the app (github.com, their profile, **Repositories**, usually `content-studio`).
+2. Tap the **Actions** tab. They should see **Get Content Studio updates** on the left.
+3. Tap it, then **Run workflow**, then the green **Run workflow** button. After a minute it shows a green check ("Already up to date" is fine).
+
+Snags:
+- **Actions asks to be turned on** (a button like "I understand my workflows, go ahead and enable them"): tap it, then do step 3.
+- **No "Get Content Studio updates" in the list**: their copy was made before automatic updates existed. Walk them through the steps under "Set up your studio before automatic updates existed?" in the README of the setup link (create the file `.github/workflows/auto-update.yml` with the text from https://raw.githubusercontent.com/Felisha-Hennessey/content-studio-app/main/.github/workflows/auto-update.yml), then step 3.
+- **Red X on the run**: ask for a screenshot of the run's red lines.
+- After any update, they close and reopen the studio app on their phone to see it.
+
+Already-set-up buyers who come to you only to turn on updates: skip straight to this stage.
+
 ## Finish
 When Stage 6 works, congratulate them and give three tips:
 - Bookmark the studio address and keep it private.
 - To change the look: Files tab, **Look**.
 - For a link-in-bio page: Files tab, **Make my page**, add links, switch it on, and copy the address into their Instagram or TikTok bio. It's the only page anyone can see without the password.
 - To cut off every Claude chat at once: Files tab, **Disconnect all Claude chats**.
+- Their studio updates itself; after an update, close and reopen the phone app.
