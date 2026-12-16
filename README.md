@@ -57,10 +57,31 @@ only page of your studio anyone can see without your password.
   **Settings**, **Variables and Secrets**, edit `APP_PASSWORD`.
 - To cut off every Claude chat at once: Files tab, **Disconnect all Claude chats**.
 
-## Updates
+## Updates (automatic)
 
-Your copy of the code lives in your GitHub account. When a new version comes
-out, you'll get instructions with it.
+Your studio updates itself. Once a day, your copy of the code (in your GitHub
+account) checks for a new version. If there is one, it copies it in and
+Cloudflare rebuilds your studio within a few minutes. Your posts, videos,
+password and license code are never touched.
+
+After an update, close the studio app on your phone and open it again to see
+what's new.
+
+- **Update right now:** in your GitHub copy, open **Actions**, then
+  **Get Content Studio updates**, then **Run workflow**.
+- **Stop automatic updates:** same place, tap **...** and choose
+  **Disable workflow**. Turn it back on with **Enable workflow**.
+- Changes you make to the code yourself are replaced by updates.
+
+**Set up your studio before automatic updates existed?** Turn them on once
+(about 2 minutes):
+
+1. Open [this file](https://raw.githubusercontent.com/Felisha-Hennessey/content-studio-app/main/.github/workflows/auto-update.yml), select all the text and copy it.
+2. In your own GitHub copy (usually named `content-studio`), tap **Add file**,
+   then **Create new file**.
+3. For the name, type `.github/workflows/auto-update.yml` exactly.
+4. Paste the text, tap **Commit changes**, then **Commit changes** again.
+5. To get the newest version now: **Actions**, **Get Content Studio updates**, **Run workflow**.
 
 ---
 
