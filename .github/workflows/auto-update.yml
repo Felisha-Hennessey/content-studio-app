@@ -1,0 +1,31 @@
+# Keeps your Content Studio up to date. Once a day it checks for a new version and, if there is one,
+# copies it into your copy here; Cloudflare then rebuilds your studio by itself.
+# Your posts, videos, password and license code are in your Cloudflare account and are never touched.
+# To stop automatic updates: Actions tab, "Get Content Studio updates", "...", Disable workflow.
+# To update right now: Actions tab, "Get Content Studio updates", Run workflow.
+name: Get Content Studio updates
+on:
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: auto-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the latest version
+        run: git clone --depth 1 https://github.com/Felisha-Hennessey/content-studio-app.git "$RUNNER_TEMP/latest"
+      - name: Copy it in (keeping your own settings)
+        run: node "$RUNNER_TEMP/latest/scripts/auto-update.mjs" "$RUNNER_TEMP/latest" .
+      - name: Save, so Cloudflare rebuilds your studio
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Already up to date."; exit 0; fi
+          msg="Update Content Studio ($(git -C "$RUNNER_TEMP/latest" log -1 --format=%h))"
+          git -c user.name="Content Studio updates" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "$msg"
+          git push
