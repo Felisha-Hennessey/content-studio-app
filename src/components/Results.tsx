@@ -2,7 +2,7 @@
 // Quick stats and evergreen (repost) controls for a posted post.
 
 import { useState } from "react";
-import { dateLabel, post, PostItem } from "@/lib/client";
+import { dateLabel, noteScheduled, post, PostItem } from "@/lib/client";
 import { Info, STAT_FIELDS } from "@/lib/evergreen";
 
 export const CLAUDE_HINT = "Or send Claude a screenshot of the post’s Insights and say “add these stats to my studio”.";
@@ -26,7 +26,7 @@ export function StatsForm({ p, onSaved, onSkip, hint = true }: {
     try {
       const body: Record<string, string | null> = {};
       for (const f of STAT_FIELDS) body[f.id] = vals[f.id].trim() || null;
-      onSaved((await post<{ post: PostItem }>(`/api/posts/${p.id}/stats`, body)).post);
+      onSaved(noteScheduled(await post<{ post: PostItem; scheduled?: PostItem[] }>(`/api/posts/${p.id}/stats`, body)).post);
     } catch (e: any) { setErr(e.message); }
     finally { setBusy(false); }
   }
@@ -67,7 +67,7 @@ export function ResultsBlock({ p, info, onSaved, onRepost }: {
   async function send(body: Record<string, unknown>) {
     setBusy(true); setErr("");
     try {
-      const r = await post<{ post: PostItem; repost?: PostItem }>(`/api/posts/${p.id}/stats`, body);
+      const r = noteScheduled(await post<{ post: PostItem; repost?: PostItem; scheduled?: PostItem[] }>(`/api/posts/${p.id}/stats`, body));
       onSaved(r.post);
       if (r.repost) onRepost?.(r.post, r.repost);
     } catch (e: any) { setErr(e.message); }
@@ -97,9 +97,15 @@ export function ResultsBlock({ p, info, onSaved, onRepost }: {
         ))}
       </div>
       {info?.top ? (
-        s?.repost_state === "reposted" ? <p className="ok">♻ Already reposted.</p>
+        s?.repost_state === "reposted" ? (
+          info.repost_card && info.repost_card.status !== "posted"
+            ? <p className="ok">♻ Evergreen{info.why === "numbers" ? " (one of your best)" : ""}. Its repost is on your calendar {info.repost_card.on ? `for ${dateLabel(info.repost_card.on)}` : "(no date yet)"}, with the same files and captions. Freshen the hook before it goes out.</p>
+            : <p className="ok">♻ Already reposted.</p>
+        )
           : s?.repost_state === "skipped" ? <p className="muted">♻ Evergreen, but you skipped the repost. <button className="linkish" onClick={() => send({ repost: "undo" })}>Bring it back</button></p>
           : <p className="ok">♻ Evergreen{info.why === "numbers" ? " (one of your best)" : ""}. Comes back to repost {info.due ? "now, on the To post tab" : `on ${dateLabel(info.repost_on)}`}.</p>
+      ) : s?.repost_state === "reposted" && info?.repost_card && info.repost_card.status !== "posted" ? (
+        <p className="muted">Its repost card is still on your calendar{info.repost_card.on ? ` for ${dateLabel(info.repost_card.on)}` : ""}. Delete that card if you don’t want to post it again.</p>
       ) : pick === "" ? (
         <p className="muted">Auto: your best posts get picked once 3 or more have numbers. Saves and shares count most.</p>
       ) : null}

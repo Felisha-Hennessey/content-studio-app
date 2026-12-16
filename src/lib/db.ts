@@ -1,7 +1,7 @@
 // Posts database: Cloudflare D1 (SQLite), bound to the Worker as `DB`.
 // Tables are created on first use, so there's no separate setup step.
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { addDays, SNOOZE_DAYS, type Stats } from "./evergreen";
+import { addDays, evergreenInfo, repostDay, SNOOZE_DAYS, type Stats } from "./evergreen";
 import { PUSH_SCHEMA } from "./pushCore";
 
 type Stmt = {
@@ -437,4 +437,54 @@ export async function makeRepost(id: string, scheduledAt?: string | null): Promi
     .bind(workspace(), id, when || null, copy.id)
     .run();
   return { original: (await getPost(id))!, repost: (await getPost(copy.id))! };
+}
+
+const sameTitle = (a: string, b: string) => {
+  const t = (x: string) => x.replace(/^repost:\s*/i, "").trim().toLowerCase();
+  return !!t(a) && t(a) === t(b);
+};
+
+/**
+ * Evergreen posts go straight onto the calendar: as soon as a post turns evergreen (by its numbers or
+ * her "Yes"), its repost card is made on the day it comes back. Runs after numbers are saved and
+ * whenever the posts load, so it also catches posts that turn evergreen because others got numbers.
+ * If she already put a copy on the calendar herself, that card is linked instead of making a second.
+ * Returns the cards it made.
+ */
+export async function scheduleReposts(posts?: Post[]): Promise<Post[]> {
+  const all = posts || (await listPosts());
+  const today = await studioToday();
+  const info = evergreenInfo(all, today);
+  const linked = new Set(all.map((p) => p.stats?.repost_id).filter(Boolean));
+  const d = await db();
+  const made: Post[] = [];
+  for (const p of all) {
+    const i = info.get(p.id);
+    const day = i && !p.stats?.repost_state ? repostDay(i, today) : null;
+    if (!day) continue;
+    // Claim it first, so two open devices can't both make a card.
+    const claim = (await d
+      .prepare(`UPDATE post_stats SET repost_state = 'reposted' WHERE workspace_id = ? AND post_id = ? AND repost_state = ''`)
+      .bind(workspace(), p.id)
+      .run()) as { meta?: { changes?: number } };
+    if (claim?.meta?.changes === 0) continue;
+    const since = i!.posted_on;
+    const keys = new Set(p.media.map((m) => m.key));
+    const handmade = all.find((q) =>
+      q.id !== p.id && !linked.has(q.id) && q.created_at > p.created_at && q.created_at.slice(0, 10) >= since &&
+      (q.media.some((m) => keys.has(m.key)) || sameTitle(q.title, p.title)));
+    if (handmade) {
+      linked.add(handmade.id);
+      await d.prepare(`UPDATE post_stats SET repost_id = ? WHERE workspace_id = ? AND post_id = ?`).bind(handmade.id, workspace(), p.id).run();
+      continue;
+    }
+    try {
+      const r = await makeRepost(p.id, day);
+      if (r) made.push(r.repost);
+    } catch (e) {
+      await d.prepare(`UPDATE post_stats SET repost_state = '' WHERE workspace_id = ? AND post_id = ?`).bind(workspace(), p.id).run();
+      throw e;
+    }
+  }
+  return made;
 }

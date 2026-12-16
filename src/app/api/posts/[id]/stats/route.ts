@@ -1,6 +1,6 @@
 import { deny, whoIs } from "@/lib/auth";
 import { guard } from "@/lib/r2";
-import { makeRepost, saveStats } from "@/lib/db";
+import { getPost, makeRepost, saveStats, scheduleReposts } from "@/lib/db";
 import { withLinks } from "@/lib/postsApi";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -8,6 +8,7 @@ type Ctx = { params: Promise<{ id: string }> };
 // Results and evergreen choices for one post:
 // { views, likes, comments, saves, shares } | { skip: true } | { evergreen: "auto"|"yes"|"no" }
 // | { repost: "later"|"skip"|"undo" } | { repost: "make" } (makes the repost card)
+// Answers { post, scheduled }: scheduled = repost cards just put on the calendar for evergreen posts.
 export async function POST(req: Request, ctx: Ctx) {
   return guard(async () => {
     if (!(await whoIs(req))) return deny();
@@ -25,6 +26,10 @@ export async function POST(req: Request, ctx: Ctx) {
       repost: ["later", "skip", "undo"].includes(b.repost) ? b.repost : undefined,
       posted_on: typeof b.posted_on === "string" ? b.posted_on : undefined,
     });
-    return p ? Response.json({ post: await withLinks(p) }) : Response.json({ error: "Post not found" }, { status: 404 });
+    if (!p) return Response.json({ error: "Post not found" }, { status: 404 });
+    // New numbers or a "Yes" can make posts evergreen: put their repost cards on the calendar now.
+    const scheduled = await scheduleReposts();
+    const fresh = (await getPost(id)) || p;
+    return Response.json({ post: await withLinks(fresh), scheduled: await Promise.all(scheduled.map(withLinks)) });
   })(req);
 }

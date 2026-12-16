@@ -35,6 +35,12 @@ export const TOP_SHARE = 0.25;
 
 type P = { id: string; kind: string; status: string; scheduled_at: string | null; updated_at: string; stats: Stats | null };
 
+/** The day an evergreen post's repost card goes on the calendar: its comeback day, or today if that's passed. */
+export function repostDay(info: Info, today: string): string | null {
+  if (!info.top || !info.repost_on) return null;
+  return info.repost_on < today ? today : info.repost_on;
+}
+
 /** Saves and shares count most: they tell Instagram a post is worth showing again. */
 export function score(s: Stats | null): number | null {
   if (!s || !s.stats_at) return null;
@@ -66,6 +72,8 @@ export type Info = {
   repost_on: string | null;     // when it comes back (top posts only)
   due: boolean;                 // time to repost now
   needs_stats: boolean;         // a week or more since posting and no numbers yet
+  /** The repost card on the calendar (made automatically once a post turns evergreen). */
+  repost_card: { id: string; on: string | null; status: string } | null;
 };
 
 /** Evergreen details for every posted (non-story) post, by id. */
@@ -81,7 +89,9 @@ export function evergreenInfo(posts: P[], today: string): Map<string, Info> {
   // A tie with the last top post also counts; a score of 0 never does.
   const cutoff = topN ? scored[topN - 1].s : Infinity;
 
+  const byId = new Map(posts.map((p) => [p.id, p]));
   for (const p of posted) {
+    const card = p.stats?.repost_id ? byId.get(p.stats.repost_id) : undefined;
     const on = postedOn(p)!;
     const s = p.stats;
     const sc = score(s);
@@ -97,6 +107,7 @@ export function evergreenInfo(posts: P[], today: string): Map<string, Info> {
       repost_on,
       due: !!repost_on && repost_on <= today && !s?.repost_state,
       needs_stats: !s?.stats_at && !s?.stats_skipped && addDays(on, STATS_AFTER_DAYS) <= today,
+      repost_card: card ? { id: card.id, on: card.scheduled_at?.slice(0, 10) || null, status: card.status } : null,
     });
   }
   return out;

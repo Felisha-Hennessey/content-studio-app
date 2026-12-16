@@ -39,6 +39,13 @@ export function human(n: number) {
   return `${(n / 1024 / MiB).toFixed(2)} GB`;
 }
 
+/** Fired when the server added posts on its own (evergreen repost cards), so the dashboard reloads them. */
+export const POSTS_CHANGED = "studio:posts-changed";
+export function noteScheduled<T extends { scheduled?: unknown[] }>(r: T): T {
+  if (r.scheduled?.length && typeof window !== "undefined") window.dispatchEvent(new Event(POSTS_CHANGED));
+  return r;
+}
+
 export async function api<T = any>(method: string, path: string, body?: unknown): Promise<T> {
   const r = await fetch(path, {
     method,

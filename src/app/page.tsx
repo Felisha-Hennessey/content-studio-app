@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, IdeaItem, post, PostItem, ymd } from "@/lib/client";
+import { api, IdeaItem, post, PostItem, POSTS_CHANGED, ymd } from "@/lib/client";
 import { evergreenInfo } from "@/lib/evergreen";
 import BrainDumpTab from "@/components/BrainDumpTab";
 import IdeaEditor from "@/components/IdeaEditor";
@@ -127,6 +127,11 @@ function Studio() {
     catch (e: any) { setErr(e.message || "Couldn't load posts"); }
   }, []);
   useEffect(() => { refresh(); }, [refresh]);
+  // Evergreen repost cards the server just put on the calendar.
+  useEffect(() => {
+    window.addEventListener(POSTS_CHANGED, refresh);
+    return () => window.removeEventListener(POSTS_CHANGED, refresh);
+  }, [refresh]);
   const refreshIdeas = useCallback(async () => {
     try { setIdeas((await api<{ ideas: IdeaItem[] }>("GET", "/api/ideas")).ideas); }
     catch (e: any) { setErr(e.message || "Couldn't load the brain dump"); }

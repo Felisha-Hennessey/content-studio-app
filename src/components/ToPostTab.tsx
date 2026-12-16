@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { dateLabel, IdeaItem, post, PostItem, ymd } from "@/lib/client";
+import { dateLabel, IdeaItem, noteScheduled, post, PostItem, ymd } from "@/lib/client";
 import type { Info } from "@/lib/evergreen";
 import PostCard from "./PostCard";
 import { CLAUDE_HINT, StatsForm } from "./Results";
@@ -32,14 +32,17 @@ export default function ToPostTab({ posts, ideas, info, onOpen, onSaved, onRepos
 
   const repostDue = posts.filter((p) => info.get(p.id)?.due).sort((a, b) => (info.get(b.id)!.score ?? 0) - (info.get(a.id)!.score ?? 0));
   const needStats = posts.filter((p) => info.get(p.id)?.needs_stats).sort((a, b) => (info.get(b.id)!.posted_on < info.get(a.id)!.posted_on ? -1 : 1));
+  // Evergreen repost cards already on the calendar, past the next 7 days (those show above).
+  const byId = new Map(posts.map((p) => [p.id, p]));
   const comingBack = posts
-    .filter((p) => { const i = info.get(p.id); return i?.top && !i.due && !p.stats?.repost_state; })
-    .sort((a, b) => (info.get(a.id)!.repost_on! < info.get(b.id)!.repost_on! ? -1 : 1));
+    .map((p) => { const c = info.get(p.id)?.repost_card; return c && c.status !== "posted" && c.on && c.on > week ? byId.get(c.id) : undefined; })
+    .filter((c): c is PostItem => !!c)
+    .sort(byDate);
 
   async function act(p: PostItem, body: Record<string, unknown>) {
     setBusy(p.id); setErr("");
     try {
-      const r = await post<{ post: PostItem; repost?: PostItem }>(`/api/posts/${p.id}/stats`, body);
+      const r = noteScheduled(await post<{ post: PostItem; repost?: PostItem; scheduled?: PostItem[] }>(`/api/posts/${p.id}/stats`, body));
       if (r.repost) onRepost(r.post, r.repost); else onSaved(r.post);
     } catch (e: any) { setErr(e.message); }
     finally { setBusy(null); }
@@ -109,9 +112,9 @@ export default function ToPostTab({ posts, ideas, info, onOpen, onSaved, onRepos
       {comingBack.length > 0 && (
         <details className="card evbank">
           <summary><h2>♻ Evergreen: {comingBack.length} coming back</h2><span className="chev" aria-hidden="true">›</span></summary>
-          <p className="muted" style={{ margin: 0 }}>Your best posts. Each one shows up under “Time to repost” on its date.</p>
+          <p className="muted" style={{ margin: 0 }}>Your best posts, already on the calendar for their repost day with the same files and captions.</p>
           {comingBack.map((p) => (
-            <PostCard key={p.id} p={p} onOpen={onOpen} showDate={`Repost ${dateLabel(info.get(p.id)!.repost_on, { month: "short", day: "numeric" })}`} />
+            <PostCard key={p.id} p={p} onOpen={onOpen} showDate={`Repost ${dateLabel(p.scheduled_at, { month: "short", day: "numeric" })}`} />
           ))}
         </details>
       )}
