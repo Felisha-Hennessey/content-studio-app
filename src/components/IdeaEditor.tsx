@@ -5,6 +5,7 @@ import { api, human, IDEA_KINDS, IDEA_STATUSES, IdeaItem, isVideo, post, PostIte
 import PostCard from "./PostCard";
 import { LibraryPicker } from "./PostEditor";
 import type { FileRow } from "./FilesTab";
+import VoiceButton from "./VoiceButton";
 
 type Form = { title: string; kind: string; status: string; body: string; links: string; target_date: string };
 
@@ -150,8 +151,9 @@ export default function IdeaEditor({ initial, posts, onSaved, onDeleted, onClose
         </div>
 
         <label className="lbl">Notes, outline, script or draft</label>
-        <textarea className="ideabody" value={form.body} placeholder="Anything goes. Tap the mic on your keyboard to talk it out."
+        <textarea className="ideabody" value={form.body} placeholder="Anything goes. Tap Talk it out to add by voice."
           onChange={(e) => change({ body: e.target.value })} />
+        <VoiceButton label="Add by voice" onText={(t) => { const b = formRef.current.body; change({ body: b.trim() ? `${b.trimEnd()}\n\n${t}` : t }); }} />
         <p className="muted" style={{ margin: "4px 0 0" }}>{form.body.trim() ? form.body.trim().split(/\s+/).length : 0} words</p>
 
         <label className="lbl">Links (one per line)</label>
