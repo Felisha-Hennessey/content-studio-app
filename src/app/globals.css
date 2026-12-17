@@ -155,6 +155,12 @@ button.done { background: var(--go); }
 /* ---------- Brain dump ---------- */
 .tabs button { font-size: 14px; line-height: 1.15; padding: 10px 2px; }
 .dumpbox textarea { height: 96px; font-size: 16px; line-height: 1.4; font-family: inherit; padding: 10px 12px; border-radius: 10px; border-color: var(--line-strong); resize: vertical; }
+.voicewrap { margin-top: 8px; }
+.voicebtn { width: 100%; margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.voicewrap .voicebtn { margin-top: 0; }
+.voicebtn.rec { background: #d93a3a; color: #fff; border-color: #d93a3a; }
+.voicedot { width: 10px; height: 10px; border-radius: 50%; background: #fff; animation: voicepulse 1s ease-in-out infinite; }
+@keyframes voicepulse { 50% { opacity: .25; } }
 .ideacard { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; background: var(--card); color: inherit; font-weight: 400; padding: 12px 14px; border-radius: 12px; margin-top: 10px; border: 1px solid var(--line); }
 .ideacard .pc-title { white-space: normal; }
 .ideaprev { font-size: 14px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

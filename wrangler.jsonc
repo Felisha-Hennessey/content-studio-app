@@ -12,5 +12,7 @@
   // Your posts (Cloudflare D1). Created for you on the first deploy; the app makes its tables.
   "d1_databases": [{ "binding": "DB", "database_name": "content-studio-db" }],
   // Your videos and photos (Cloudflare R2). Created for you on the first deploy.
+  // Voice notes in the brain dump: speech to text with Cloudflare Workers AI (free daily allowance).
+  "ai": { "binding": "AI" },
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "content-studio-media" }]
 }

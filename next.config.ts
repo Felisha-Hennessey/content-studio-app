@@ -16,4 +16,6 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 
 // Lets `next dev` use a local copy of the Cloudflare bindings (the D1 database).
-initOpenNextCloudflareForDev();
+// Remote bindings stay off so dev works without a Cloudflare login; the AI binding (voice notes)
+// then only works after deploy. Set CF_REMOTE_BINDINGS=1 to use the real one while developing.
+initOpenNextCloudflareForDev({ remoteBindings: !!process.env.CF_REMOTE_BINDINGS });

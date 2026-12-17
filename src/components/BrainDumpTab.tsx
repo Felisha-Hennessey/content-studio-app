@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { IDEA_KINDS, IdeaItem, ideaKindLabel, parseYmd, post } from "@/lib/client";
+import VoiceButton from "./VoiceButton";
 
 /** Brain dump: quick capture on top, then the loose list (not tied to the calendar). */
 export default function BrainDumpTab({ ideas, onOpen, onAdded }: {
@@ -36,8 +37,9 @@ export default function BrainDumpTab({ ideas, onOpen, onAdded }: {
     <>
       <p className="muted" style={{ marginTop: -4 }}>Long-form YouTube videos, blog posts, LinkedIn and loose ideas. Not on the calendar until you make a post from one.</p>
       <div className="card dumpbox">
-        <textarea placeholder="Dump an idea… (tap the mic on your keyboard to talk it out)" value={text}
+        <textarea placeholder="Dump an idea… or tap Talk it out" value={text}
           onChange={(e) => setText(e.target.value)} />
+        <VoiceButton onText={(t) => setText((cur) => (cur.trim() ? `${cur.trimEnd()}\n\n${t}` : t))} />
         <div className="chips" style={{ marginTop: 8 }}>
           {IDEA_KINDS.map((k) => (
             <button key={k.id} className={`pill ${kind === k.id ? "on" : ""}`} onClick={() => setKind(k.id)}>{k.label}</button>
