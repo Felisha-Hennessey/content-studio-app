@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { api, human, IDEA_KINDS, IDEA_STATUSES, IdeaItem, isVideo, post, PostItem, uploadToStorage } from "@/lib/client";
+import { api, deviceWord, human, IDEA_KINDS, IDEA_STATUSES, IdeaItem, isVideo, post, PostItem, uploadToStorage } from "@/lib/client";
 import PostCard from "./PostCard";
 import { LibraryPicker } from "./PostEditor";
 import type { FileRow } from "./FilesTab";
@@ -74,7 +74,7 @@ export default function IdeaEditor({ initial, posts, onSaved, onDeleted, onClose
     got(r.idea);
   }
 
-  async function addFromPhone(files: FileList) {
+  async function addFromDevice(files: FileList | File[]) {
     const list = [...files]; setErr("");
     let wake: any = null;
     try { wake = await (navigator as any).wakeLock?.request("screen"); } catch {}
@@ -176,9 +176,9 @@ export default function IdeaEditor({ initial, posts, onSaved, onDeleted, onClose
         {!idea.files.length && !upload && <p className="muted">Screenshots, voice notes, raw footage. Claude chats can add files here too.</p>}
         <div className="row tight">
           <label className="btn">
-            Add from phone
+            Add from {deviceWord()}
             <input type="file" multiple hidden disabled={!!upload}
-              onChange={(e) => { if (e.target.files?.length) addFromPhone(e.target.files); e.target.value = ""; }} />
+              onChange={(e) => { if (e.target.files?.length) addFromDevice(e.target.files); e.target.value = ""; }} />
           </label>
           <button className="light" disabled={!!upload} onClick={() => setPicker(true)}>Add from Files</button>
         </div>
@@ -190,7 +190,8 @@ export default function IdeaEditor({ initial, posts, onSaved, onDeleted, onClose
 
         <button className="danger" style={{ width: "100%", marginTop: 24 }} onClick={del}>Delete</button>
       </div>
-      {picker && <LibraryPicker exclude={new Set(idea.files.map((f) => f.key))} onPick={addFromLibrary} onClose={() => setPicker(false)} />}
+      {picker && <LibraryPicker exclude={new Set(idea.files.map((f) => f.key))} onPick={addFromLibrary}
+        onUpload={(files) => { setPicker(false); addFromDevice(files); }} onClose={() => setPicker(false)} />}
     </div>
   );
 }
