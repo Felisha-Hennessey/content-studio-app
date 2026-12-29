@@ -63,6 +63,12 @@ export function isIOS() {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
+/** "phone" or "computer", for upload buttons: they open this device's own files either way. */
+export function deviceWord() {
+  if (typeof navigator === "undefined") return "phone";
+  return isIOS() || /Android|Mobi/i.test(navigator.userAgent) ? "phone" : "computer";
+}
+
 export const isVideo = (m: { type?: string; name?: string; key?: string }) =>
   (m.type || "").startsWith("video/") || /\.(mp4|mov|m4v|webm)$/i.test(m.name || m.key || "");
 

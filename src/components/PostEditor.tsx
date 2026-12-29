@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { api, human, isVideo, MediaItem, PLATFORMS, post, PostItem, STATUSES, uploadThumb, uploadToStorage } from "@/lib/client";
+import { api, deviceWord, human, isVideo, MediaItem, PLATFORMS, post, PostItem, STATUSES, uploadThumb, uploadToStorage } from "@/lib/client";
 import type { FileRow } from "./FilesTab";
 import type { Info } from "@/lib/evergreen";
 import { ResultsBlock } from "./Results";
@@ -57,7 +57,7 @@ export default function PostEditor({ initial, info, onRepost, newOn, startFiles,
   useEffect(() => {
     if (started.current || !startFiles?.length) return;
     started.current = true;
-    addFromPhone(startFiles);
+    addFromDevice(startFiles);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Lock the page behind the editor so only the editor scrolls.
@@ -128,7 +128,7 @@ export default function PostEditor({ initial, info, onRepost, newOn, startFiles,
     return media[0] && !isVideo(media[0]) ? "image" : "video";
   }
 
-  async function addFromPhone(files: FileList | File[]) {
+  async function addFromDevice(files: FileList | File[]) {
     const list = [...files]; setErr("");
     const all = list.reduce((a, f) => a + f.size, 0); let before = 0;
     let wake: any = null;
@@ -283,9 +283,9 @@ export default function PostEditor({ initial, info, onRepost, newOn, startFiles,
         {!p?.media.length && !upload && <p className="muted">Pick several photos at once to make a carousel. They go in the order you pick them; use ‹ › to change it.</p>}
         <div className="row tight">
           <label className="btn">
-            Add from phone
+            Add from {deviceWord()}
             <input type="file" accept="image/*,video/*" multiple hidden disabled={!!upload}
-              onChange={(e) => { if (e.target.files?.length) addFromPhone(e.target.files); e.target.value = ""; }} />
+              onChange={(e) => { if (e.target.files?.length) addFromDevice(e.target.files); e.target.value = ""; }} />
           </label>
           <button className="light" disabled={!!upload} onClick={() => setPicker(true)}>Add from Files</button>
         </div>
@@ -314,7 +314,8 @@ export default function PostEditor({ initial, info, onRepost, newOn, startFiles,
 
         <button className="danger" style={{ width: "100%", marginTop: 24 }} onClick={del}>Delete post</button>
       </div>
-      {picker && <LibraryPicker exclude={new Set(p?.media.map((m) => m.key))} onPick={addFromLibrary} onClose={() => setPicker(false)} />}
+      {picker && <LibraryPicker exclude={new Set(p?.media.map((m) => m.key))} onPick={addFromLibrary} accept="image/*,video/*"
+        onUpload={(files) => { setPicker(false); addFromDevice(files); }} onClose={() => setPicker(false)} />}
     </div>
   );
 }
@@ -351,7 +352,10 @@ function Caption({ label, value, onChange, max, small, noCopy }: {
   );
 }
 
-export function LibraryPicker({ exclude, onPick, onClose }: { exclude: Set<string>; onPick: (rows: FileRow[]) => void; onClose: () => void }) {
+/** Pick files already in the studio, or upload new ones from this device. `accept` limits what can be uploaded. */
+export function LibraryPicker({ exclude, onPick, onUpload, accept, onClose }: {
+  exclude: Set<string>; onPick: (rows: FileRow[]) => void; onUpload: (files: File[]) => void; accept?: string; onClose: () => void;
+}) {
   const [files, setFiles] = useState<FileRow[] | null>(null);
   const [sel, setSel] = useState<string[]>([]);
   const [err, setErr] = useState("");
@@ -366,7 +370,12 @@ export function LibraryPicker({ exclude, onPick, onClose }: { exclude: Set<strin
         <button disabled={!sel.length} onClick={() => onPick(sel.map((k) => files!.find((f) => f.key === k)!))}>Add {sel.length || ""}</button>
       </div>
       <div className="sheetbody">
-        <p className="muted">Files uploaded from your phone or from Claude chats. Tap to pick, in order.</p>
+        <label className="btn" style={{ display: "block" }}>
+          Upload from this {deviceWord()}
+          <input type="file" accept={accept} multiple hidden
+            onChange={(e) => { if (e.target.files?.length) onUpload([...e.target.files]); e.target.value = ""; }} />
+        </label>
+        <p className="muted">Or pick files already in your studio, in order.</p>
         {err && <p className="err">{err}</p>}
         {!files && !err && <p className="muted">Loading…</p>}
         {files?.length === 0 && <p className="muted">No other files yet.</p>}

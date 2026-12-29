@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { human, isIOS, MiB, post, uploadToStorage } from "@/lib/client";
+import { deviceWord, human, isIOS, MiB, post, uploadToStorage } from "@/lib/client";
 import { applyLook, LookId, LOOKS } from "@/lib/themes";
 import Reminders from "./Reminders";
 import LinkInBio from "./LinkInBio";
@@ -87,7 +87,7 @@ function SellerCodes() {
   );
 }
 
-// ---------- Upload from phone: multipart, 3 parts at a time, resumable ----------
+// ---------- Upload from this device: multipart, 3 parts at a time, resumable ----------
 
 function Uploader({ onDone }: { onDone: () => void }) {
   const [status, setStatus] = useState("");
@@ -125,7 +125,7 @@ function Uploader({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="card">
-      <h2>Upload from this phone</h2>
+      <h2>Upload from this {deviceWord()}</h2>
       <input ref={input} type="file" accept="video/*,image/*" disabled={busy}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); }} />
       {(busy || pct > 0) && <div className="bar"><div style={{ width: `${pct}%` }} /></div>}
